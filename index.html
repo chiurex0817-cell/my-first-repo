@@ -67,7 +67,7 @@
         <button type="button" id="open-link-modal-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">🔗 帳號連結 / 共用</button>
         <button type="button" id="open-feedback-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100">✉️ 意見信</button>
         <button type="button" id="open-admin-inbox-btn" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">🛠️ 意見後台 <span id="admin-unread-badge" class="ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-400 text-slate-950">0</span></button>
-        <button type="button" id="admin-logout-btn" class="hidden px-3 py-2 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200">退出後台</button>
+        <button type="button" id="admin-logout-btn" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200">退出後台</button>
         <button type="button" id="switch-mode-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">切換模式</button>
         <button type="button" id="logout-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50">登出</button>
       </div>
@@ -345,6 +345,23 @@
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+      function normalizeFeedbackRow(x) {
+        const validStatus = ['unread', 'read', 'replied'];
+        const rawStatus = String(x?.status || '').trim();
+        const status = validStatus.includes(rawStatus) ? rawStatus : 'unread';
+        const ts = Date.parse(x?.createdAt);
+        const createdAt = Number.isFinite(ts) ? new Date(ts).toISOString() : new Date().toISOString();
+        return {
+          ...x,
+          id: String(x?.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 6))),
+          source: String(x?.source || '意見'),
+          type: String(x?.type || ''),
+          replyEmail: String(x?.replyEmail || ''),
+          body: String(x?.body || ''),
+          status,
+          createdAt
+        };
+      }
       function showToast(msg) {
         const el = $('toast');
         if (!el) return;
@@ -681,20 +698,24 @@
         return Boolean(FEEDBACK_API_URL && !FEEDBACK_API_URL.includes('你的部署ID'));
       }
       function readAdminInbox() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]'); } catch { return []; }
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]');
+          return Array.isArray(raw) ? raw.map(normalizeFeedbackRow) : [];
+        } catch { return []; }
       }
       function writeAdminInbox(list) {
-        localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(list));
+        const normalized = (Array.isArray(list) ? list : []).map(normalizeFeedbackRow);
+        localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(normalized));
         syncAdminUI();
       }
       function pushFeedbackToAdmin(item) {
         const list = readAdminInbox();
-        const record = {
+        const record = normalizeFeedbackRow({
           id: item.id || (String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6)),
           status: 'unread',
           createdAt: item.createdAt || new Date().toISOString(),
           ...item
-        };
+        });
         list.unshift(record);
         writeAdminInbox(list);
         return record;
@@ -722,10 +743,10 @@
           if (!Array.isArray(remote)) return;
           const local = readAdminInbox();
           const map = new Map();
-          for (const x of [...remote, ...local]) {
+          for (const x of [...remote, ...local].map(normalizeFeedbackRow)) {
             const key = String(x.id || `${x.createdAt || ''}::${x.body || ''}`);
             if (!map.has(key)) {
-              map.set(key, { status: 'unread', ...x });
+              map.set(key, x);
             }
           }
           const merged = [...map.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
@@ -733,7 +754,9 @@
         } catch {}
       }
       async function updateFeedbackStatusCloud(id, status) {
-        const next = readAdminInbox().map((x) => String(x.id) === String(id) ? { ...x, status } : x);
+        const validStatus = ['unread', 'read', 'replied'];
+        const nextStatus = validStatus.includes(status) ? status : 'read';
+        const next = readAdminInbox().map((x) => String(x.id) === String(id) ? normalizeFeedbackRow({ ...x, status: nextStatus }) : x);
         writeAdminInbox(next);
         if (!hasCloudFeedbackApi() || !isAdminAuthenticated) return;
         try {
@@ -741,7 +764,7 @@
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'update_status', token: ADMIN_API_TOKEN, id, status })
+            body: JSON.stringify({ action: 'update_status', token: ADMIN_API_TOKEN, id, status: nextStatus })
           });
         } catch {}
       }
@@ -806,17 +829,17 @@
         const status = $('admin-filter-status').value;
         const q = ($('admin-search-input').value || '').trim().toLowerCase();
         const rows = readAdminInbox().filter((x) => {
-          if (status !== 'all' && (x.status || 'unread') !== status) return false;
+          if (status !== 'all' && x.status !== status) return false;
           if (!q) return true;
           return [x.type, x.replyEmail, x.body, x.source].some((v) => String(v || '').toLowerCase().includes(q));
         });
         $('admin-inbox-list').innerHTML = rows.length ? rows.map((x) => `
           <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-slate-900">[${esc(x.source || '意見')}] ${esc(x.type || '')}・<span class="text-indigo-600">${esc(x.status || 'unread')}</span></span>
-              <span class="text-slate-400">${esc(new Date(x.createdAt || Date.now()).toLocaleString())}</span>
+              <span class="font-semibold text-slate-900">[${esc(x.source)}] ${esc(x.type)}・<span class="text-indigo-600">${esc(x.status)}</span></span>
+              <span class="text-slate-400">${esc(new Date(x.createdAt).toLocaleString())}</span>
             </div>
-            <div class="text-sm text-slate-800 whitespace-pre-wrap">${esc(x.body || '')}</div>
+            <div class="text-sm text-slate-800 whitespace-pre-wrap">${esc(x.body)}</div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500">回覆信箱：${esc(x.replyEmail || '未填寫')}</span>
               <div class="flex gap-1.5">
