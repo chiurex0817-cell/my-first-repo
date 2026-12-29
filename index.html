@@ -17,11 +17,13 @@
       --border: #e2e8f0;
       --accent: #4f46e5;
     }
-    body {
+    html, body {
       margin: 0;
-      font-family: "Inter", "Noto Sans TC", sans-serif;
+      padding: 0;
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
+      overflow-x: hidden;
     }
     .mode-card.active {
       border-color: #4f46e5;
@@ -31,35 +33,43 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <!-- 全域錯誤防呆提示條 -->
+  <div id="fatal-banner" class="hidden bg-rose-600 px-4 py-2 text-center text-xs font-semibold text-white"></div>
+
+  <!-- Toast 通知 -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg"></div>
 
-  <!-- 登入與模式分流畫面 -->
+  <!-- 登入與模式分流畫面（初始不顯示進階版／付費／訂閱文案） -->
   <section id="auth-view" class="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-10">
     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
       <div class="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
-        Freemium 雙模式入口 • JPY / TWD
+        雙模式入口 • JPY / TWD
       </div>
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">選擇你的使用模式並登入</h1>
       <p class="mt-1 text-sm text-slate-500">登入後即可管理私人帳本，或輸入邀請碼與朋友共用對帳。</p>
 
       <div class="my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <button type="button" id="select-mode-c" data-mode="consumer" class="mode-card active rounded-2xl border border-slate-200 p-4 text-left transition">
+        <button type="button" id="select-mode-personal" data-mode="personal" class="mode-card active rounded-2xl border border-slate-200 p-4 text-left transition">
           <div class="mb-1.5 flex items-center justify-between">
-            <span class="text-base font-bold">🧳 個人／旅伴版</span>
-            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">免費吸流</span>
+            <span class="text-base font-bold">🧳 個人／旅伴模式</span>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">日常與旅遊</span>
           </div>
           <p class="text-xs leading-relaxed text-slate-500">
             ¥5,000 退稅門檻試算、刷卡手續費、雙人代墊分帳、月曆回看與一鍵複製對帳摘要。
           </p>
         </button>
 
-        <button type="button" id="select-mode-b" data-mode="business" class="mode-card rounded-2xl border border-slate-200 p-4 text-left transition">
+        <button type="button" id="select-mode-studio" data-mode="studio" class="mode-card rounded-2xl border border-slate-200 p-4 text-left transition">
           <div class="mb-1.5 flex items-center justify-between">
-            <span class="text-base font-bold">🏢 工作室／賣家版</span>
-            <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Pro 進階</span>
+            <span class="text-base font-bold">🏢 工作室／選品團模式</span>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">採買與對帳</span>
           </div>
           <p class="text-xs leading-relaxed text-slate-500">
             SKU 售價與毛利試算、匯率快照比對、共用帳本邀請碼、批次對帳與 CSV/JSON 匯出。
@@ -89,10 +99,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <button id="auth-submit-btn" type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
-            以「個人／旅伴版」登入
-          </button>
-          <button id="demo-enter-btn" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            免帳密 Demo 快速體驗
+            以「個人／旅伴模式」登入
           </button>
         </div>
       </form>
@@ -101,23 +108,30 @@
 
   <!-- 主工作台 -->
   <main id="app-view" class="mx-auto hidden max-w-6xl px-4 py-6">
+    <!-- 頂部列 -->
     <header class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div>
         <div class="mb-1 flex flex-wrap items-center gap-2">
-          <span id="current-mode-badge" class="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700">個人／旅伴版</span>
-          <span id="current-plan-badge" class="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-semibold text-slate-700">Free 免費版</span>
+          <span id="current-mode-badge" class="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700">個人／旅伴模式</span>
+          <span id="current-plan-badge" class="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-semibold text-slate-700">免費版</span>
+          <span id="sync-status-badge" class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">本機備份就緒</span>
           <span id="current-user-pill" class="text-xs text-slate-500">使用者</span>
         </div>
-        <h1 class="text-2xl font-extrabold text-slate-900">我的雙幣帳本</h1>
+        <h1 id="ledger-title" class="text-2xl font-extrabold text-slate-900">我的帳本</h1>
         <p id="current-ledger-members" class="text-xs text-slate-500">成員：尚未載入</p>
+        <div class="mt-2.5 inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+          <button type="button" id="scope-personal-btn" class="rounded-lg bg-white px-3 py-1.5 text-slate-900 shadow-sm">個人記帳</button>
+          <button type="button" id="scope-shared-btn" class="rounded-lg px-3 py-1.5 text-slate-600">多人共用帳本</button>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="switch-mode-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">切換版本</button>
-        <button type="button" id="toggle-plan-btn" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">💎 切換 Pro 體驗</button>
+        <button type="button" id="open-link-modal-btn" class="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">🔗 帳號連結 / 共用</button>
+        <button type="button" id="switch-mode-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">切換模式</button>
+        <button type="button" id="open-plan-modal-btn" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700">💎 訂閱與方案管理</button>
         <button type="button" id="load-sample-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">載入範例帳本</button>
         <button type="button" id="clear-sample-btn" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">清空範例資料</button>
-        <button type="button" id="export-csv-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">匯出 CSV</button>
+        <button type="button" id="copy-summary-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">複製對帳摘要</button>
         <button type="button" id="logout-btn" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">登出</button>
       </div>
     </header>
@@ -125,66 +139,140 @@
     <!-- 總覽卡片 -->
     <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs text-slate-500">當月總支出 (TWD)</p>
+        <p class="text-xs text-slate-500">區間總支出 (TWD)</p>
         <p id="stat-expense" class="mt-1 text-2xl font-extrabold text-rose-600 tabular-nums">$0</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs text-slate-500">當月總收入 (TWD)</p>
+        <p class="text-xs text-slate-500">區間總收入 (TWD)</p>
         <p id="stat-income" class="mt-1 text-2xl font-extrabold text-emerald-600 tabular-nums">$0</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs text-slate-500">當月結餘</p>
-        <p id="stat-balance" class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">$0</p>
+        <p class="text-xs text-slate-500">雙人分帳差額（代墊對帳）</p>
+        <p id="stat-split" class="mt-1 text-2xl font-extrabold text-amber-600 tabular-nums">$0</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs text-slate-500">紀錄筆數</p>
+        <p class="text-xs text-slate-500">符合篩選筆數</p>
         <p id="stat-count" class="mt-1 text-2xl font-extrabold text-indigo-600 tabular-nums">0 筆</p>
       </div>
     </section>
 
-    <!-- 模式專屬面板 -->
-    <section id="consumer-tax-panel" class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">🧳 個人／旅伴：¥5,000 退稅門檻與刷卡費試算</h2>
-          <p id="tax-status-text" class="mt-0.5 text-xs text-slate-500">本月日幣支出 ¥0，距退稅門檻還差 ¥5,000。</p>
+    <!-- 個人／旅伴模式面板（免費＋進階） -->
+    <section id="personal-panel" class="mb-6 space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🧳 個人／旅伴：¥5,000 退稅門檻與刷卡費試算（免費版功能）</h2>
+            <p id="tax-status-text" class="mt-0.5 text-xs text-slate-500">區間日幣支出 ¥0，距退稅門檻還差 ¥5,000。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5 font-medium text-slate-600">
+              刷卡手續費 %
+              <input id="card-fee-input" type="number" step="0.1" min="0" max="10" value="1.5" class="w-20 rounded-lg border border-slate-200 px-2 py-1.5 tabular-nums" />
+            </label>
+            <span id="tax-refund-estimate" class="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">預估退稅：¥0</span>
+          </div>
         </div>
-        <div class="flex items-center gap-3 text-xs">
-          <label class="flex items-center gap-1.5 font-medium text-slate-600">
-            刷卡手續費 %
-            <input id="card-fee-input" type="number" step="0.1" min="0" max="10" value="1.5" class="w-20 rounded-lg border border-slate-200 px-2 py-1.5 tabular-nums" />
+      </div>
+
+      <!-- 個人／旅伴進階版區塊 -->
+      <div id="personal-pro-panel" class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">✨ 個人／旅伴進階版：多匯率快照比對 & 多趟旅程結算</h3>
+            <p class="text-xs text-slate-600">比較不同交易使用的匯率快照，並檢視各趟旅程／標籤的結算明細。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="personal-pro-export-btn" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">批次匯出 JSON</button>
+            <button type="button" id="personal-pro-unlock-btn" class="hidden rounded-lg border border-indigo-600 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">解鎖個人進階版</button>
+          </div>
+        </div>
+        <div id="personal-pro-content" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-white bg-white p-3">
+            <p class="text-[11px] text-slate-500">快照匯率區間 (JPY→TWD)</p>
+            <p id="fx-range-output" class="mt-1 text-base font-extrabold text-slate-900 tabular-nums">尚無快照</p>
+          </div>
+          <div class="rounded-xl border border-white bg-white p-3">
+            <p class="text-[11px] text-slate-500">估算刷卡手續費合計</p>
+            <p id="card-fee-total" class="mt-1 text-base font-extrabold text-amber-600 tabular-nums">$0</p>
+          </div>
+          <div class="rounded-xl border border-white bg-white p-3">
+            <p class="text-[11px] text-slate-500">旅程／分類分組數</p>
+            <p id="trip-groups-output" class="mt-1 text-base font-extrabold text-indigo-600 tabular-nums">0 組</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工作室／選品團模式面板（免費＋進階） -->
+    <section id="studio-panel" class="mb-6 hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🏢 工作室／選品團：共用帳本邀請碼與基礎總覽（免費版功能）</h2>
+            <p class="text-xs text-slate-500">使用單組邀請碼與夥伴對帳，每筆明細皆留存付款人與匯率快照。</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="rounded-lg bg-slate-100 px-3 py-1.5 font-mono font-semibold text-slate-700">邀請碼：STUDIO-2026</span>
+            <button type="button" id="copy-invite-btn" class="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">複製</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作室／選品團進階版區塊 -->
+      <div id="studio-pro-panel" class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">✨ 工作室／選品團進階版：SKU 到手成本、毛利試算、批次匯出與稽核紀錄</h3>
+            <p class="text-xs text-slate-600">以目前篩選支出作為採買成本基準，試算售價、毛利率與匯出 CSV/JSON。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="export-csv-btn" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">匯出 CSV</button>
+            <button type="button" id="studio-pro-unlock-btn" class="hidden rounded-lg border border-amber-600 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50">解鎖工作室進階版</button>
+          </div>
+        </div>
+        <div id="studio-pro-content" class="space-y-3">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <label class="rounded-xl border border-white bg-white p-3 text-xs font-medium text-slate-600">
+              預估售價合計 (TWD)
+              <input id="sku-price-input" type="number" min="0" value="12000" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm tabular-nums" />
+            </label>
+            <div class="rounded-xl border border-white bg-white p-3">
+              <p class="text-xs text-slate-500">預估毛利</p>
+              <p id="sku-profit-output" class="mt-1 text-lg font-extrabold text-emerald-600 tabular-nums">$0</p>
+            </div>
+            <div class="rounded-xl border border-white bg-white p-3">
+              <p class="text-xs text-slate-500">毛利率</p>
+              <p id="sku-rate-output" class="mt-1 text-lg font-extrabold text-indigo-600 tabular-nums">0%</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-white bg-white p-3">
+            <p class="mb-1.5 text-xs font-bold text-slate-700">稽核紀錄（Audit Log）</p>
+            <ul id="audit-log-list" class="space-y-1 text-xs text-slate-500">
+              <li>尚無操作紀錄</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 篩選列 + JSON 合併備份 -->
+    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
+        <input id="filter-search" type="search" placeholder="搜尋備註、分類或付款人..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm md:col-span-4" />
+        <input id="filter-from" type="date" class="rounded-xl border border-slate-200 px-3 py-2 text-sm md:col-span-2" />
+        <input id="filter-to" type="date" class="rounded-xl border border-slate-200 px-3 py-2 text-sm md:col-span-2" />
+        <div class="flex flex-wrap gap-2 md:col-span-4 md:justify-end">
+          <button type="button" id="export-json-btn" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">匯出 JSON</button>
+          <label class="cursor-pointer rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            合併匯入 JSON
+            <input id="import-json-input" type="file" accept="application/json" class="hidden" />
           </label>
-          <span id="tax-refund-estimate" class="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">預估退稅：¥0</span>
         </div>
       </div>
     </section>
 
-    <section id="business-margin-panel" class="mb-6 hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">🏢 工作室／賣家：SKU 到手成本與毛利試算</h2>
-          <p class="text-xs text-slate-500">以目前帳本支出作為採買成本基準，試算售價與毛利率。</p>
-        </div>
-        <span id="margin-lock-tag" class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Free 版：僅顯示預覽</span>
-      </div>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label class="text-xs font-medium text-slate-600">
-          預估售價合計 (TWD)
-          <input id="sku-price-input" type="number" min="0" value="12000" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
-        </label>
-        <div class="rounded-xl bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">預估毛利</p>
-          <p id="sku-profit-output" class="mt-1 text-lg font-extrabold text-emerald-600 tabular-nums">$0</p>
-        </div>
-        <div class="rounded-xl bg-slate-50 p-3">
-          <p class="text-xs text-slate-500">毛利率</p>
-          <p id="sku-rate-output" class="mt-1 text-lg font-extrabold text-indigo-600 tabular-nums">0%</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 新增明細與列表 -->
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <!-- 新增明細 + 列表 -->
+    <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
       <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
         <h2 class="mb-4 text-base font-bold text-slate-900">新增一筆紀錄</h2>
         <form id="tx-form" class="space-y-3">
@@ -206,15 +294,19 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <label class="text-xs font-medium text-slate-600">
-              金額
-              <input id="tx-amount" type="number" min="1" step="any" required placeholder="例如 3800" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
+              日期
+              <input id="tx-date" type="date" required class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
             </label>
             <label class="text-xs font-medium text-slate-600">
               匯率快照 (1 JPY = ? TWD)
               <input id="tx-rate" type="number" min="0.001" step="0.001" value="0.215" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
             </label>
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-3 gap-3">
+            <label class="text-xs font-medium text-slate-600">
+              金額
+              <input id="tx-amount" type="number" min="0.01" step="any" required placeholder="3800" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
+            </label>
             <label class="text-xs font-medium text-slate-600">
               分類
               <input id="tx-category" type="text" value="購物" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
@@ -224,6 +316,10 @@
               <input id="tx-payer" type="text" value="自己" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
             </label>
           </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600">
+            <input id="tx-shared" type="checkbox" checked class="rounded border-slate-300" />
+            列入雙人代墊分帳計算
+          </label>
           <label class="block text-xs font-medium text-slate-600">
             備註
             <input id="tx-note" type="text" placeholder="例如：藥妝店代墊" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
@@ -243,224 +339,766 @@
         </p>
       </section>
     </div>
+
+    <!-- 月曆總覽 + 純 SVG 趨勢圖 -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">月曆總覽</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" id="prev-month-btn" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs">‹</button>
+            <span id="calendar-title" class="text-xs font-bold text-slate-700 tabular-nums">2026-12</span>
+            <button type="button" id="next-month-btn" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs">›</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div id="calendar-grid" class="mt-1 grid grid-cols-7 gap-1 text-xs"></div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">每日支出趨勢圖 (SVG)</h2>
+          <span id="chart-tier-note" class="text-xs text-slate-500">基礎視圖</span>
+        </div>
+        <svg id="trend-svg" viewBox="0 0 520 190" class="w-full rounded-xl bg-slate-50 p-2"></svg>
+      </div>
+    </section>
   </main>
+
+  <!-- 雙模式獨立 Pro 訂閱管理 Modal -->
+  <div id="plan-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">訂閱與方案管理（雙模式獨立）</h2>
+          <p class="text-xs text-slate-500">個人／旅伴模式與工作室／選品團模式可各自切換免費版或進階版，也可一鍵全開。</p>
+        </div>
+        <button type="button" id="close-plan-modal-btn" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">關閉</button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-bold text-slate-900">🧳 個人／旅伴模式</span>
+            <span id="modal-personal-tier" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">免費版</span>
+          </div>
+          <ul class="mb-4 space-y-1 text-xs text-slate-600">
+            <li>• 免費：JPY/TWD 換算、¥5,000 退稅、分帳、月曆</li>
+            <li>• 進階：多匯率快照比對、多趟結算、批次匯出</li>
+          </ul>
+          <div class="flex gap-2">
+            <button type="button" id="set-personal-free" class="flex-1 rounded-xl border border-slate-200 py-2 text-xs font-semibold hover:bg-slate-50">設為免費</button>
+            <button type="button" id="set-personal-pro" class="flex-1 rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white hover:bg-indigo-700">切換進階</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-bold text-slate-900">🏢 工作室／選品團模式</span>
+            <span id="modal-studio-tier" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">免費版</span>
+          </div>
+          <ul class="mb-4 space-y-1 text-xs text-slate-600">
+            <li>• 免費：基礎記帳、單組邀請碼、基礎總覽</li>
+            <li>• 進階：SKU 毛利、批次對帳、CSV/JSON、稽核紀錄</li>
+          </ul>
+          <div class="flex gap-2">
+            <button type="button" id="set-studio-free" class="flex-1 rounded-xl border border-slate-200 py-2 text-xs font-semibold hover:bg-slate-50">設為免費</button>
+            <button type="button" id="set-studio-pro" class="flex-1 rounded-xl bg-amber-600 py-2 text-xs font-semibold text-white hover:bg-amber-700">切換進階</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
+        <span class="text-xs text-slate-500">狀態會自動儲存至本機備份（Demo 模式無真實扣款）。</span>
+        <div class="flex gap-2">
+          <button type="button" id="set-bundle-free" class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">兩者皆免費</button>
+          <button type="button" id="set-bundle-pro" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">雙模式進階組合</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帳號連結與多人共用帳本 Modal -->
+  <div id="link-modal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">帳號連結與多人共用帳本</h2>
+          <p class="text-xs text-slate-500">分享你的連結碼，或輸入對方的連結碼建立共用帳本（同裝置/同網域分頁即時連動）。</p>
+        </div>
+        <button type="button" id="close-link-modal-btn" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">關閉</button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <p class="font-semibold text-slate-700">我的帳號連結碼</p>
+          <div class="mt-2 flex items-center gap-2">
+            <input id="my-link-code" type="text" readonly value="LINK-0000" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono font-bold text-slate-900" />
+            <button type="button" id="copy-my-link-btn" class="rounded-xl bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-slate-800">複製</button>
+          </div>
+        </div>
+
+        <form id="join-link-form" class="rounded-2xl border border-slate-200 p-4">
+          <label class="block font-semibold text-slate-700">輸入對方連結碼並加入共用帳本</label>
+          <div class="mt-2 flex items-center gap-2">
+            <input id="partner-link-input" type="text" required placeholder="例如：LINK-A1B2" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 font-mono uppercase" />
+            <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700">連結並切換</button>
+          </div>
+        </form>
+
+        <div class="rounded-2xl border border-slate-200 p-4">
+          <p class="font-semibold text-slate-700">已連結的共用帳本</p>
+          <ul id="linked-rooms-list" class="mt-2 space-y-1.5 text-slate-600">
+            <li class="text-slate-400">尚未連結任何共用帳本</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-semibold text-slate-700">CL3 跨裝置雲端同步設定（選填）</p>
+            <span id="cl3-sync-pill" class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">本機分頁連動</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">同裝置/同網域分頁已自動連動；若要跨手機與電腦即時同步，可填入 Webhook/雲端端點並測試連線。</p>
+          <div class="mt-2 flex items-center gap-2">
+            <input id="cl3-endpoint-input" type="url" placeholder="https://your-sync-endpoint.example.com/ledger" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+            <button type="button" id="cl3-save-btn" class="rounded-xl bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-slate-800">儲存並測試</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
+      const STORAGE_KEY = 'dual_mode_saas_backup_v1';
+      const ACCOUNTS_KEY = 'dual_mode_saas_accounts_v1';
+      const SYNC_CHANNEL_NAME = 'dual_mode_ledger_sync_v1';
       const SAMPLE_RECORDS = [
-        { id: 'sample_1', type: 'expense', currency: 'JPY', amount: 12000, rateSnapshot: 0.215, category: '購物', payer: '範例帳號', note: '藥妝店採買（範例）', isSample: true },
-        { id: 'sample_2', type: 'expense', currency: 'JPY', amount: 4200, rateSnapshot: 0.215, category: '餐飲', payer: 'Yuki', note: '拉麵分帳（範例）', isSample: true },
-        { id: 'sample_3', type: 'income', currency: 'TWD', amount: 3000, rateSnapshot: 1, category: '代墊收回', payer: 'Yuki', note: '旅伴轉帳結清（範例）', isSample: true },
+        { id: 'sample_1', date: '2026-12-20', type: 'expense', currency: 'JPY', amount: 14500, rateSnapshot: 0.215, category: '購物', payer: '範例帳號', shared: true, note: '藥妝店採買（範例）', isSample: true },
+        { id: 'sample_2', date: '2026-12-22', type: 'expense', currency: 'JPY', amount: 4800, rateSnapshot: 0.212, category: '餐飲', payer: 'Yuki', shared: true, note: '拉麵分帳（範例）', isSample: true },
+        { id: 'sample_3', date: '2026-12-24', type: 'income', currency: 'TWD', amount: 3000, rateSnapshot: 1, category: '代墊收回', payer: 'Yuki', shared: true, note: '旅伴轉帳結清（範例）', isSample: true },
       ];
 
-      let selectedMode = 'consumer';
+      let selectedMode = 'personal';
       let authMode = 'login';
-      let planTier = 'free';
-      let isDemo = false;
+      let subscriptions = { personal: 'free', studio: 'free' };
       let currentUser = null;
+      let ledgerScope = 'personal'; // 'personal' | 'shared'
+      let myLinkCode = 'LINK-USER';
+      let activeSharedCode = '';
+      let linkedRooms = [];
+      let personalRecords = [];
+      let sharedRecordsByCode = {};
       let records = [];
+      let auditLogs = [];
+      let calendarDate = new Date(2026, 11, 1);
+      const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
       const $ = (id) => document.getElementById(id);
+      const bind = (id, eventName, handler) => {
+        const el = $(id);
+        if (!el) return null;
+        el.addEventListener(eventName, handler);
+        return el;
+      };
+
+      function normalizeAccountKey(email) {
+        return String(email || '').trim().toLowerCase();
+      }
+
+      function loadAccountsStore() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_e) {
+          return {};
+        }
+      }
+
+      function saveAccountsStore(store) {
+        try {
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(store));
+        } catch (_e) {}
+      }
+
+      function buildAccountSnapshot() {
+        const currentPersonal = ledgerScope === 'shared' && activeSharedCode
+          ? personalRecords.slice()
+          : records.slice();
+        const currentSharedMap = { ...sharedRecordsByCode };
+        if (ledgerScope === 'shared' && activeSharedCode) {
+          currentSharedMap[activeSharedCode] = records.slice();
+        }
+        return {
+          selectedMode,
+          subscriptions: { ...subscriptions },
+          ledgerScope,
+          myLinkCode,
+          activeSharedCode,
+          linkedRooms: linkedRooms.slice(),
+          personalRecords: currentPersonal,
+          sharedRecordsByCode: currentSharedMap,
+          auditLogs: auditLogs.slice(),
+          updatedAt: Date.now(),
+        };
+      }
+      function persistBackup() {
+        try {
+          if (ledgerScope === 'shared' && activeSharedCode) {
+            sharedRecordsByCode[activeSharedCode] = records.slice();
+          } else {
+            personalRecords = records.slice();
+          }
+          const acctKey = normalizeAccountKey(currentUser?.email);
+          if (acctKey) {
+            const store = loadAccountsStore();
+            const existing = store[acctKey] || {};
+            store[acctKey] = {
+              ...existing,
+              email: currentUser.email,
+              name: currentUser.name || existing.name || acctKey.split('@')[0],
+              password: currentUser.password || existing.password || '',
+              data: buildAccountSnapshot(),
+            };
+            saveAccountsStore(store);
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            user: currentUser,
+            ...buildAccountSnapshot(),
+          }));
+          if (syncChannel) {
+            syncChannel.postMessage({ type: 'ledger_updated', accountKey: acctKey, updatedAt: Date.now() });
+          }
+        } catch (_e) {}
+      }
+
+      function reloadFromStorageSync(targetAccountKey) {
+        try {
+          if (!currentUser) return;
+          const acctKey = normalizeAccountKey(currentUser.email);
+          if (targetAccountKey && targetAccountKey !== acctKey) return;
+          const store = loadAccountsStore();
+          const saved = store[acctKey]?.data;
+          if (!saved) return;
+          selectedMode = saved.selectedMode === 'studio' ? 'studio' : 'personal';
+          subscriptions = saved.subscriptions
+            ? {
+                personal: saved.subscriptions.personal === 'pro' ? 'pro' : 'free',
+                studio: saved.subscriptions.studio === 'pro' ? 'pro' : 'free',
+              }
+            : { personal: 'free', studio: 'free' };
+          myLinkCode = saved.myLinkCode || myLinkCode;
+          linkedRooms = Array.isArray(saved.linkedRooms) ? saved.linkedRooms.slice() : [];
+          personalRecords = Array.isArray(saved.personalRecords) ? saved.personalRecords.slice() : [];
+          sharedRecordsByCode = saved.sharedRecordsByCode && typeof saved.sharedRecordsByCode === 'object'
+            ? { ...saved.sharedRecordsByCode }
+            : {};
+          activeSharedCode = saved.activeSharedCode || '';
+          ledgerScope = saved.ledgerScope === 'shared' && activeSharedCode ? 'shared' : 'personal';
+          records = ledgerScope === 'shared' && activeSharedCode
+            ? (sharedRecordsByCode[activeSharedCode] || []).slice()
+            : personalRecords.slice();
+          auditLogs = Array.isArray(saved.auditLogs) ? saved.auditLogs.slice() : auditLogs;
+          renderAll();
+        } catch (_e) {}
+      }
+
+      if (syncChannel) {
+        syncChannel.onmessage = (ev) => {
+          if (ev.data?.type === 'ledger_updated') reloadFromStorageSync(ev.data.accountKey);
+        };
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === ACCOUNTS_KEY || ev.key === STORAGE_KEY) reloadFromStorageSync();
+      });
+
+      function toTWD(r) {
+        const amt = Number(r?.amount) || 0;
+        if (r?.currency === 'JPY') {
+          const rate = Number(r?.rateSnapshot) || 0.215;
+          return amt * rate;
+        }
+        return amt;
+      }
+
+      function getFilteredRecords() {
+        const q = ($('filter-search')?.value || '').trim().toLowerCase();
+        const from = $('filter-from')?.value || '';
+        const to = $('filter-to')?.value || '';
+        return records.filter((r) => {
+          if (from && r.date < from) return false;
+          if (to && r.date > to) return false;
+          if (!q) return true;
+          const hay = [r.note, r.category, r.payer, r.currency, r.date]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function addAudit(message) {
+        const stamp = new Date().toLocaleTimeString('zh-Hant', { hour12: false });
+        auditLogs = [`[${stamp}] ${message}`, ...auditLogs].slice(0, 12);
+      }
 
       function showToast(msg) {
         const el = $('toast');
+        if (!el) return;
         el.textContent = msg;
         el.classList.remove('hidden');
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-      }
-
-      function toTWD(r) {
-        return r.currency === 'JPY' ? Number(r.amount) * Number(r.rateSnapshot || 0.215) : Number(r.amount);
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
       }
 
       function applyModeSelection(mode) {
-        selectedMode = mode === 'business' ? 'business' : 'consumer';
-        $('select-mode-c').classList.toggle('active', selectedMode === 'consumer');
-        $('select-mode-b').classList.toggle('active', selectedMode === 'business');
-        const label = selectedMode === 'business' ? '工作室／賣家版' : '個人／旅伴版';
-        $('auth-submit-btn').textContent = authMode === 'register' ? `以「${label}」註冊` : `以「${label}」登入`;
+        selectedMode = mode === 'studio' ? 'studio' : 'personal';
+        $('select-mode-personal')?.classList.toggle('active', selectedMode === 'personal');
+        $('select-mode-studio')?.classList.toggle('active', selectedMode === 'studio');
+        const label = selectedMode === 'studio' ? '工作室／選品團模式' : '個人／旅伴模式';
+        if ($('auth-submit-btn')) {
+          $('auth-submit-btn').textContent = authMode === 'register'
+            ? `以「${label}」註冊`
+            : `以「${label}」登入`;
+        }
+        $('personal-panel')?.classList.toggle('hidden', selectedMode !== 'personal');
+        $('studio-panel')?.classList.toggle('hidden', selectedMode !== 'studio');
       }
 
-      function enterApp(user, demoFlag) {
+      function enterApp(user, existingAccountData) {
         currentUser = user;
-        isDemo = Boolean(demoFlag);
-        $('auth-view').classList.add('hidden');
-        $('app-view').classList.remove('hidden');
-        $('current-user-pill').textContent = user.name || user.email || '使用者';
-        $('tx-payer').value = user.name || '自己';
-        $('current-ledger-members').textContent = isDemo ? '成員：Demo 帳號、Yuki（範例）' : `成員：${user.name || user.email}（私人空白帳本）`;
-        records = isDemo ? SAMPLE_RECORDS.slice() : [];
+        const seedSource = (user.email || user.name || 'USER').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6) || 'USER';
+        myLinkCode = existingAccountData?.myLinkCode || `LINK-${seedSource}`;
+        if ($('my-link-code')) $('my-link-code').value = myLinkCode;
+
+        $('auth-view')?.classList.add('hidden');
+        $('app-view')?.classList.remove('hidden');
+        if ($('current-user-pill')) $('current-user-pill').textContent = user.name || user.email || '使用者';
+        if ($('tx-payer')) $('tx-payer').value = user.name || '自己';
+        if ($('tx-date')) $('tx-date').value = new Date().toISOString().slice(0, 10);
+
+        if (existingAccountData) {
+          selectedMode = existingAccountData.selectedMode === 'studio' ? 'studio' : 'personal';
+          subscriptions = existingAccountData.subscriptions
+            ? {
+                personal: existingAccountData.subscriptions.personal === 'pro' ? 'pro' : 'free',
+                studio: existingAccountData.subscriptions.studio === 'pro' ? 'pro' : 'free',
+              }
+            : { personal: 'free', studio: 'free' };
+          linkedRooms = Array.isArray(existingAccountData.linkedRooms) ? existingAccountData.linkedRooms.slice() : [];
+          personalRecords = Array.isArray(existingAccountData.personalRecords) ? existingAccountData.personalRecords.slice() : [];
+          sharedRecordsByCode = existingAccountData.sharedRecordsByCode && typeof existingAccountData.sharedRecordsByCode === 'object'
+            ? { ...existingAccountData.sharedRecordsByCode }
+            : {};
+          activeSharedCode = existingAccountData.activeSharedCode || '';
+          ledgerScope = existingAccountData.ledgerScope === 'shared' && activeSharedCode ? 'shared' : 'personal';
+          records = ledgerScope === 'shared' && activeSharedCode
+            ? (sharedRecordsByCode[activeSharedCode] || []).slice()
+            : personalRecords.slice();
+          auditLogs = Array.isArray(existingAccountData.auditLogs) && existingAccountData.auditLogs.length
+            ? existingAccountData.auditLogs.slice()
+            : ['再次登入，已還原上次帳本'];
+          addAudit('再次登入，還原上次儲存紀錄');
+        } else {
+          ledgerScope = 'personal';
+          activeSharedCode = '';
+          linkedRooms = [];
+          sharedRecordsByCode = {};
+          personalRecords = [];
+          records = [];
+          auditLogs = ['建立空白帳本'];
+        }
+
+        applyModeSelection(selectedMode);
+        persistBackup();
         renderAll();
       }
 
-      function renderAll() {
-        const isBusiness = selectedMode === 'business';
-        $('current-mode-badge').textContent = isBusiness ? '工作室／賣家版' : '個人／旅伴版';
-        $('current-plan-badge').textContent = planTier === 'pro' ? 'Pro 進階版' : 'Free 免費版';
-        $('consumer-tax-panel').classList.toggle('hidden', isBusiness);
-        $('business-margin-panel').classList.toggle('hidden', !isBusiness);
+      bind('tab-login', 'click', () => {
+        authMode = 'login';
+        $('tab-login')?.classList.replace('bg-slate-100', 'bg-slate-900');
+        $('tab-login')?.classList.replace('text-slate-700', 'text-white');
+        $('tab-register')?.classList.replace('bg-slate-900', 'bg-slate-100');
+        $('tab-register')?.classList.replace('text-white', 'text-slate-700');
+        $('auth-name-wrap')?.classList.add('hidden');
+        applyModeSelection(selectedMode);
+      });
 
-        let expTWD = 0;
-        let incTWD = 0;
-        let jpyExp = 0;
+      bind('tab-register', 'click', () => {
+        authMode = 'register';
+        $('tab-register')?.classList.replace('bg-slate-100', 'bg-slate-900');
+        $('tab-register')?.classList.replace('text-slate-700', 'text-white');
+        $('tab-login')?.classList.replace('bg-slate-900', 'bg-slate-100');
+        $('tab-login')?.classList.replace('text-white', 'text-slate-700');
+        $('auth-name-wrap')?.classList.remove('hidden');
+        applyModeSelection(selectedMode);
+      });
 
-        records.forEach((r) => {
-          const twd = toTWD(r);
-          if (r.type === 'income') incTWD += twd;
-          else {
-            expTWD += twd;
-            if (r.currency === 'JPY') jpyExp += Number(r.amount) || 0;
+      bind('select-mode-personal', 'click', () => applyModeSelection('personal'));
+      bind('select-mode-studio', 'click', () => applyModeSelection('studio'));
+
+      bind('auth-form', 'submit', (e) => {
+        e.preventDefault();
+        const email = ($('auth-email')?.value || '').trim();
+        const password = $('auth-password')?.value || '';
+        const acctKey = normalizeAccountKey(email);
+        const store = loadAccountsStore();
+        const existingAccount = store[acctKey];
+
+        if (authMode === 'register') {
+          if (existingAccount) {
+            showToast('此 Email 已註冊，請改用「登入」');
+            return;
+          }
+          const name = ($('auth-name')?.value || '').trim() || email.split('@')[0] || '使用者';
+          const newUser = { email, name, password };
+          store[acctKey] = { email, name, password, data: null };
+          saveAccountsStore(store);
+          enterApp(newUser, null);
+          showToast('註冊完成，已建立空白帳本');
+          return;
+        }
+
+        if (existingAccount && existingAccount.password && existingAccount.password !== password) {
+          showToast('密碼不正確，請重新輸入');
+          return;
+        }
+
+        const name = existingAccount?.name || email.split('@')[0] || '使用者';
+        const restoredData = existingAccount?.data || null;
+        const userObj = { email, name, password: existingAccount?.password || password };
+        enterApp(userObj, restoredData);
+        showToast(restoredData ? '已登入並還原上次帳本紀錄' : '已登入（空白帳本）');
+      });
+
+      bind('logout-btn', 'click', () => {
+        persistBackup();
+        currentUser = null;
+        records = [];
+        $('app-view')?.classList.add('hidden');
+        $('auth-view')?.classList.remove('hidden');
+        if ($('auth-password')) $('auth-password').value = '';
+      });
+
+      function renderCalendar(filtered) {
+        const grid = $('calendar-grid');
+        if (!grid) return;
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+        if ($('calendar-title')) {
+          $('calendar-title').textContent = `${year}-${String(month + 1).padStart(2, '0')}`;
+        }
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const dayTotals = {};
+        filtered.forEach((r) => {
+          const d = new Date(r.date);
+          if (d.getFullYear() === year && d.getMonth() === month) {
+            const day = d.getDate();
+            const twd = toTWD(r);
+            dayTotals[day] = (dayTotals[day] || 0) + (r.type === 'income' ? twd : -twd);
           }
         });
 
-        $('stat-expense').textContent = '$' + Math.round(expTWD).toLocaleString();
-        $('stat-income').textContent = '$' + Math.round(incTWD).toLocaleString();
-        $('stat-balance').textContent = '$' + Math.round(incTWD - expTWD).toLocaleString();
-        $('stat-count').textContent = records.length + ' 筆';
-        $('list-summary').textContent = records.length + ' 筆';
-
-        const feeRate = Number($('card-fee-input').value) || 0;
-        const diff = 5000 - jpyExp;
-        $('tax-status-text').textContent = diff <= 0
-          ? `本月日幣支出 ¥${Math.round(jpyExp).toLocaleString()}，已達 ¥5,000 退稅門檻（刷卡費估算 ${feeRate}%）。`
-          : `本月日幣支出 ¥${Math.round(jpyExp).toLocaleString()}，距退稅門檻還差 ¥${Math.round(diff).toLocaleString()}。`;
-        $('tax-refund-estimate').textContent = '預估退稅：¥' + Math.round(jpyExp >= 5000 ? jpyExp * 0.09 : 0).toLocaleString();
-
-        const price = Number($('sku-price-input').value) || 0;
-        const profit = price - expTWD;
-        const marginRate = price > 0 ? Math.round((profit / price) * 100) : 0;
-        $('sku-profit-output').textContent = '$' + Math.round(profit).toLocaleString();
-        $('sku-rate-output').textContent = marginRate + '%';
-        $('margin-lock-tag').textContent = planTier === 'pro' ? 'Pro 已解鎖批次報表' : 'Free 版：僅顯示預覽';
-
-        const listEl = $('tx-list');
-        if (!records.length) {
-          listEl.innerHTML = '';
-          $('tx-empty').classList.remove('hidden');
-          return;
+        const cells = [];
+        for (let i = 0; i < firstDay; i += 1) {
+          cells.push('<div class="h-12 rounded-lg bg-slate-50/60"></div>');
         }
-        $('tx-empty').classList.add('hidden');
-        listEl.innerHTML = records.map((r) => `
-          <li class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-semibold text-slate-900">${r.note || r.category}</span>
-                ${r.isSample ? '<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">範例資料</span>' : ''}
-              </div>
-              <p class="text-xs text-slate-500">${r.category} • 付款人：${r.payer} • 匯率 ${r.rateSnapshot}</p>
-            </div>
-            <div class="text-right tabular-nums">
-              <p class="font-bold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
-                ${r.type === 'income' ? '+' : '-'}${r.currency === 'JPY' ? '¥' + Number(r.amount).toLocaleString() : '$' + Number(r.amount).toLocaleString()}
-              </p>
-              <p class="text-[11px] text-slate-400">≈ $${Math.round(toTWD(r)).toLocaleString()} TWD</p>
-            </div>
-          </li>
-        `).join('');
+        for (let d = 1; d <= daysInMonth; d += 1) {
+          const val = dayTotals[d] || 0;
+          const valText = val === 0
+            ? ''
+            : `<span class="mt-0.5 block text-[10px] font-semibold tabular-nums ${val > 0 ? 'text-emerald-600' : 'text-rose-600'}">${val > 0 ? '+' : '-'}$${Math.abs(Math.round(val)).toLocaleString()}</span>`;
+          cells.push(`<div class="flex h-12 flex-col items-center justify-center rounded-lg border border-slate-100 bg-white"><span class="font-semibold text-slate-700 tabular-nums">${d}</span>${valText}</div>`);
+        }
+        grid.innerHTML = cells.join('');
       }
 
-      $('select-mode-c').addEventListener('click', () => applyModeSelection('consumer'));
-      $('select-mode-b').addEventListener('click', () => applyModeSelection('business'));
+      function renderLinkedRooms() {
+        const listEl = $('linked-rooms-list');
+        if (!listEl) return;
+        if (!linkedRooms.length) {
+          listEl.innerHTML = '<li class="text-slate-400">尚未連結任何共用帳本</li>';
+          return;
+        }
+        listEl.innerHTML = linkedRooms.map((code) => {
+          const active = ledgerScope === 'shared' && activeSharedCode === code;
+          return `<li class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <span class="font-mono font-semibold text-slate-800">${code}</span>
+            <button type="button" data-open-room="${code}" class="rounded-lg ${active ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-700 border border-indigo-200'} px-2.5 py-1 font-semibold">${active ? '使用中' : '切換'}</button>
+          </li>`;
+        }).join('');
+      }
 
-      $('tab-login').addEventListener('click', () => {
-        authMode = 'login';
-        $('auth-name-wrap').classList.add('hidden');
-        $('tab-login').className = 'rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white';
-        $('tab-register').className = 'rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700';
-        applyModeSelection(selectedMode);
-      });
+      function renderAll() {
+        const filtered = getFilteredRecords();
+        const ownerName = currentUser?.name || currentUser?.email?.split('@')[0] || '我';
+        if ($('ledger-title')) {
+          $('ledger-title').textContent = ledgerScope === 'shared' && activeSharedCode
+            ? `${ownerName} 的共用帳本（${activeSharedCode}）`
+            : `${ownerName} 的帳本`;
+        }
+        if ($('current-ledger-members')) {
+          $('current-ledger-members').textContent = ledgerScope === 'shared' && activeSharedCode
+            ? `成員：${ownerName}、已連結夥伴（${activeSharedCode}）`
+            : `成員：${ownerName}（私人帳本）`;
+        }
+        if ($('current-mode-badge')) {
+          $('current-mode-badge').textContent = selectedMode === 'studio' ? '工作室／選品團模式' : '個人／旅伴模式';
+        }
+        const activeTier = subscriptions[selectedMode] === 'pro' ? '進階版' : '免費版';
+        if ($('current-plan-badge')) $('current-plan-badge').textContent = activeTier;
+        if ($('modal-personal-tier')) $('modal-personal-tier').textContent = subscriptions.personal === 'pro' ? '進階版' : '免費版';
+        if ($('modal-studio-tier')) $('modal-studio-tier').textContent = subscriptions.studio === 'pro' ? '進階版' : '免費版';
 
-      $('tab-register').addEventListener('click', () => {
-        authMode = 'register';
-        $('auth-name-wrap').classList.remove('hidden');
-        $('tab-register').className = 'rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white';
-        $('tab-login').className = 'rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700';
-        applyModeSelection(selectedMode);
-      });
+        const exp = filtered.filter((r) => r.type === 'expense').reduce((s, r) => s + toTWD(r), 0);
+        const inc = filtered.filter((r) => r.type === 'income').reduce((s, r) => s + toTWD(r), 0);
+        const split = filtered.reduce((s, r) => s + (r.shared ? toTWD(r) * (r.type === 'expense' ? -0.5 : 0.5) : 0), 0);
+        if ($('stat-expense')) $('stat-expense').textContent = `$${Math.round(exp).toLocaleString()}`;
+        if ($('stat-income')) $('stat-income').textContent = `$${Math.round(inc).toLocaleString()}`;
+        if ($('stat-split')) $('stat-split').textContent = `${split >= 0 ? '+' : '-'}$${Math.round(Math.abs(split)).toLocaleString()}`;
+        if ($('stat-count')) $('stat-count').textContent = `${filtered.length} 筆`;
 
-      $('auth-form').addEventListener('submit', (e) => {
+        const jpyExp = filtered.filter((r) => r.type === 'expense' && r.currency === 'JPY').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const feePct = Number($('card-fee-input')?.value) || 0;
+        if ($('tax-status-text')) {
+          $('tax-status-text').textContent = jpyExp >= 5000
+            ? `區間日幣支出 ¥${Math.round(jpyExp).toLocaleString()}，已達 ¥5,000 退稅門檻！`
+            : `區間日幣支出 ¥${Math.round(jpyExp).toLocaleString()}，距退稅門檻還差 ¥${Math.round(5000 - jpyExp).toLocaleString()}。`;
+        }
+        if ($('tax-refund-estimate')) {
+          $('tax-refund-estimate').textContent = `預估退稅：¥${Math.round(jpyExp >= 5000 ? jpyExp * 0.1 : 0).toLocaleString()}`;
+        }
+        if ($('card-fee-total')) {
+          $('card-fee-total').textContent = `$${Math.round(exp * (feePct / 100)).toLocaleString()}`;
+        }
+
+        const rates = filtered.filter((r) => r.currency === 'JPY').map((r) => Number(r.rateSnapshot) || 0.215);
+        if ($('fx-range-output')) {
+          $('fx-range-output').textContent = rates.length
+            ? `${Math.min(...rates).toFixed(3)} ~ ${Math.max(...rates).toFixed(3)}`
+            : '尚無快照';
+        }
+        const groups = new Set(filtered.map((r) => r.category).filter(Boolean));
+        if ($('trip-groups-output')) $('trip-groups-output').textContent = `${groups.size} 組`;
+
+        const estPrice = Number($('sku-price-input')?.value) || 0;
+        const profit = estPrice - exp;
+        const rate = estPrice > 0 ? (profit / estPrice) * 100 : 0;
+        if ($('sku-profit-output')) $('sku-profit-output').textContent = `$${Math.round(profit).toLocaleString()}`;
+        if ($('sku-rate-output')) $('sku-rate-output').textContent = `${rate.toFixed(1)}%`;
+
+        if ($('audit-log-list')) {
+          $('audit-log-list').innerHTML = auditLogs.length
+            ? auditLogs.map((m) => `<li>${m}</li>`).join('')
+            : '<li>尚無操作紀錄</li>';
+        }
+
+        const listEl = $('tx-list');
+        const emptyEl = $('tx-empty');
+        if ($('list-summary')) $('list-summary').textContent = `${filtered.length} 筆`;
+        if (listEl && emptyEl) {
+          emptyEl.classList.toggle('hidden', filtered.length > 0);
+          listEl.innerHTML = filtered.map((r) => {
+            const twd = Math.round(toTWD(r)).toLocaleString();
+            const amt = Number(r.amount || 0).toLocaleString();
+            const badge = r.isSample ? '<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800">範例</span>' : '';
+            return `<li class="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs">
+              <div>
+                <p class="font-bold text-slate-800">${r.category || '其他'} ${badge} <span class="font-normal text-slate-400">${r.date}</span></p>
+                <p class="text-slate-500">${r.note || '無備註'} • 付款人：${r.payer || '自己'}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right tabular-nums">
+                  <p class="font-extrabold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${r.currency === 'JPY' ? '¥' : '$'}${amt}</p>
+                  <p class="text-[11px] text-slate-400">≈ $${twd} TWD</p>
+                </div>
+                <button type="button" data-del-id="${r.id}" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-rose-600 hover:bg-rose-50">刪除</button>
+              </div>
+            </li>`;
+          }).join('');
+        }
+
+        renderCalendar(filtered);
+        renderLinkedRooms();
+      }
+
+      bind('tx-form', 'submit', (e) => {
         e.preventDefault();
-        const email = $('auth-email').value.trim();
-        const name = $('auth-name').value.trim() || email.split('@')[0] || '使用者';
-        enterApp({ email, name }, false);
-        showToast(authMode === 'register' ? '註冊完成，已建立空白帳本' : '登入成功（空白帳本）');
-      });
-
-      $('demo-enter-btn').addEventListener('click', () => {
-        enterApp({ email: 'demo@example.com', name: 'Demo 帳號' }, true);
-        showToast('已進入 Demo 範例帳本');
-      });
-
-      $('logout-btn').addEventListener('click', () => {
-        currentUser = null;
-        records = [];
-        $('app-view').classList.add('hidden');
-        $('auth-view').classList.remove('hidden');
-      });
-
-      $('switch-mode-btn').addEventListener('click', () => {
-        applyModeSelection(selectedMode === 'consumer' ? 'business' : 'consumer');
-        renderAll();
-      });
-
-      $('toggle-plan-btn').addEventListener('click', () => {
-        planTier = planTier === 'free' ? 'pro' : 'free';
-        renderAll();
-        showToast(planTier === 'pro' ? '已切換為 Pro 進階版體驗' : '已切換為 Free 免費版');
-      });
-
-      $('load-sample-btn').addEventListener('click', () => {
-        const seeded = SAMPLE_RECORDS.map((r, i) => ({ ...r, id: `sample_${Date.now()}_${i}` }));
-        records = [...seeded, ...records];
-        renderAll();
-        showToast('已載入範例帳本（3 筆）');
-      });
-
-      $('clear-sample-btn').addEventListener('click', () => {
-        const before = records.length;
-        records = records.filter((r) => !r.isSample);
-        renderAll();
-        showToast(`已清空 ${before - records.length} 筆範例資料`);
-      });
-
-      $('tx-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const amount = Number($('tx-amount').value);
-        if (!amount || amount <= 0) return;
-        records.unshift({
-          id: 'tx_' + Date.now(),
-          type: $('tx-type').value,
-          currency: $('tx-currency').value,
+        const amount = Number($('tx-amount')?.value);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        const currency = $('tx-currency')?.value || 'JPY';
+        const tx = {
+          id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          date: $('tx-date')?.value || new Date().toISOString().slice(0, 10),
+          type: $('tx-type')?.value || 'expense',
+          currency,
           amount,
-          rateSnapshot: Number($('tx-rate').value) || 0.215,
-          category: $('tx-category').value.trim() || '其他',
-          payer: $('tx-payer').value.trim() || '自己',
-          note: $('tx-note').value.trim(),
-          isSample: false,
-        });
-        $('tx-amount').value = '';
-        $('tx-note').value = '';
+          rateSnapshot: currency === 'JPY' ? (Number($('tx-rate')?.value) || 0.215) : 1,
+          category: ($('tx-category')?.value || '購物').trim(),
+          payer: ($('tx-payer')?.value || currentUser?.name || '自己').trim(),
+          shared: Boolean($('tx-shared')?.checked),
+          note: ($('tx-note')?.value || '').trim(),
+        };
+        records.unshift(tx);
+        addAudit(`新增${tx.type === 'income' ? '收入' : '支出'} ${tx.currency} ${tx.amount}`);
+        if ($('tx-amount')) $('tx-amount').value = '';
+        if ($('tx-note')) $('tx-note').value = '';
+        persistBackup();
         renderAll();
-        showToast('已新增明細');
+        showToast('已儲存明細');
       });
 
-      $('export-csv-btn').addEventListener('click', () => {
-        const rows = records.map((r) => [r.type, r.currency, r.amount, r.rateSnapshot, r.category, r.payer, JSON.stringify(r.note || '')].join(','));
-        const csv = '\uFEFF類型,幣別,金額,匯率快照,分類,付款人,備註\n' + rows.join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ledger.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('已匯出 CSV');
+      bind('tx-list', 'click', (e) => {
+        const btn = e.target.closest('[data-del-id]');
+        if (!btn) return;
+        records = records.filter((r) => r.id !== btn.dataset.delId);
+        addAudit('刪除一筆明細');
+        persistBackup();
+        renderAll();
+        showToast('已刪除明細');
       });
 
-      $('card-fee-input').addEventListener('input', renderAll);
-      $('sku-price-input').addEventListener('input', renderAll);
-      applyModeSelection('consumer');
+      bind('scope-personal-btn', 'click', () => {
+        if (ledgerScope === 'shared' && activeSharedCode) sharedRecordsByCode[activeSharedCode] = records.slice();
+        ledgerScope = 'personal';
+        records = personalRecords.slice();
+        $('scope-personal-btn')?.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        $('scope-shared-btn')?.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        persistBackup();
+        renderAll();
+      });
+
+      bind('scope-shared-btn', 'click', () => {
+        if (!activeSharedCode) {
+          $('link-modal')?.classList.remove('hidden');
+          $('link-modal')?.classList.add('flex');
+          showToast('請先輸入或連結共用帳本代碼');
+          return;
+        }
+        if (ledgerScope === 'personal') personalRecords = records.slice();
+        ledgerScope = 'shared';
+        records = (sharedRecordsByCode[activeSharedCode] || []).slice();
+        $('scope-shared-btn')?.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        $('scope-personal-btn')?.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        persistBackup();
+        renderAll();
+      });
+
+      bind('open-link-modal-btn', 'click', () => {
+        $('link-modal')?.classList.remove('hidden');
+        $('link-modal')?.classList.add('flex');
+      });
+      bind('close-link-modal-btn', 'click', () => {
+        $('link-modal')?.classList.add('hidden');
+        $('link-modal')?.classList.remove('flex');
+      });
+      bind('copy-my-link-btn', 'click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = myLinkCode;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('已複製連結碼'); } catch (_e) {}
+        ta.remove();
+      });
+      bind('join-link-form', 'submit', (e) => {
+        e.preventDefault();
+        const code = ($('partner-link-input')?.value || '').trim().toUpperCase();
+        if (!code) return;
+        if (ledgerScope === 'personal') personalRecords = records.slice();
+        if (!linkedRooms.includes(code)) linkedRooms.push(code);
+        activeSharedCode = code;
+        ledgerScope = 'shared';
+        sharedRecordsByCode[code] = sharedRecordsByCode[code] || [];
+        records = sharedRecordsByCode[code].slice();
+        $('scope-shared-btn')?.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        $('scope-personal-btn')?.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        if ($('partner-link-input')) $('partner-link-input').value = '';
+        $('link-modal')?.classList.add('hidden');
+        $('link-modal')?.classList.remove('flex');
+        addAudit(`連結共用帳本 ${code}`);
+        persistBackup();
+        renderAll();
+        showToast(`已連結並切換至 ${code}`);
+      });
+      bind('linked-rooms-list', 'click', (e) => {
+        const btn = e.target.closest('[data-open-room]');
+        if (!btn) return;
+        const code = btn.dataset.openRoom;
+        if (ledgerScope === 'personal') personalRecords = records.slice();
+        activeSharedCode = code;
+        ledgerScope = 'shared';
+        records = (sharedRecordsByCode[code] || []).slice();
+        persistBackup();
+        renderAll();
+      });
+
+      bind('switch-mode-btn', 'click', () => {
+        applyModeSelection(selectedMode === 'personal' ? 'studio' : 'personal');
+        persistBackup();
+        renderAll();
+      });
+
+      bind('open-plan-modal-btn', 'click', () => {
+        $('plan-modal')?.classList.remove('hidden');
+        $('plan-modal')?.classList.add('flex');
+      });
+      bind('close-plan-modal-btn', 'click', () => {
+        $('plan-modal')?.classList.add('hidden');
+        $('plan-modal')?.classList.remove('flex');
+      });
+      bind('set-personal-free', 'click', () => { subscriptions.personal = 'free'; persistBackup(); renderAll(); });
+      bind('set-personal-pro', 'click', () => { subscriptions.personal = 'pro'; persistBackup(); renderAll(); });
+      bind('set-studio-free', 'click', () => { subscriptions.studio = 'free'; persistBackup(); renderAll(); });
+      bind('set-studio-pro', 'click', () => { subscriptions.studio = 'pro'; persistBackup(); renderAll(); });
+      bind('set-bundle-free', 'click', () => { subscriptions = { personal: 'free', studio: 'free' }; persistBackup(); renderAll(); });
+      bind('set-bundle-pro', 'click', () => { subscriptions = { personal: 'pro', studio: 'pro' }; persistBackup(); renderAll(); });
+
+      bind('load-sample-btn', 'click', () => {
+        const existing = new Set(records.map((r) => r.id));
+        const seeded = SAMPLE_RECORDS.filter((r) => !existing.has(r.id)).map((r, i) => ({ ...r, id: `sample_${Date.now()}_${i}` }));
+        records = [...seeded, ...records];
+        addAudit(`載入 ${seeded.length} 筆範例資料`);
+        persistBackup();
+        renderAll();
+        showToast('已載入範例帳本');
+      });
+      bind('clear-sample-btn', 'click', () => {
+        records = records.filter((r) => !r.isSample);
+        addAudit('清空範例資料');
+        persistBackup();
+        renderAll();
+        showToast('已清空範例資料');
+      });
+      bind('copy-summary-btn', 'click', () => {
+        const filtered = getFilteredRecords();
+        const exp = filtered.filter((r) => r.type === 'expense').reduce((s, r) => s + toTWD(r), 0);
+        const inc = filtered.filter((r) => r.type === 'income').reduce((s, r) => s + toTWD(r), 0);
+        const text = `【帳本對帳摘要】共 ${filtered.length} 筆｜收入 $${Math.round(inc).toLocaleString()} / 支出 $${Math.round(exp).toLocaleString()}`;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('已複製對帳摘要'); } catch (_e) {}
+        ta.remove();
+      });
+
+      bind('prev-month-btn', 'click', () => { calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1); renderAll(); });
+      bind('next-month-btn', 'click', () => { calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1); renderAll(); });
+      ['filter-search', 'filter-from', 'filter-to', 'card-fee-input', 'sku-price-input'].forEach((id) => {
+        bind(id, 'input', renderAll);
+        bind(id, 'change', renderAll);
+      });
+
+      window.addEventListener('error', (ev) => {
+        const banner = $('fatal-banner');
+        if (banner) {
+          banner.textContent = `[GLOBAL] ${ev.message || '執行錯誤'}`;
+          banner.classList.remove('hidden');
+        }
+      });
     })();
   </script>
 </body>
