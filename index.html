@@ -19,6 +19,7 @@
         <div class="flex flex-wrap gap-2 text-xs">
           <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">個人／旅伴模式</span>
           <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">工作室／選品團</span>
+          <span class="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">v2026.12.29</span>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 pt-1">雙幣帳本登入</h1>
         <p class="text-sm text-slate-500">使用相同帳號再次登入，會自動還原上次儲存的帳本與設定。</p>
@@ -148,6 +149,7 @@
               <option value="選品／代購">選品／代購</option>
               <option value="其他">其他</option>
             </select>
+            <input id="tx-custom-category" type="text" placeholder="輸入自訂分類名稱" class="hidden mt-2 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">付款人</label>
@@ -164,15 +166,19 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">備註</label>
           <input id="tx-note" type="text" placeholder="例如：藥妝店代墊" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
-
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">儲存明細</button>
       </form>
 
-      <!-- 每月支出圓餅圖 -->
+      <!-- 每月收支圓餅圖 -->
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-bold text-slate-900">每月支出圓餅圖</h2>
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-lg font-bold text-slate-900">每月收支圓餅圖</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="pie-mode-select" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 bg-white">
+              <option value="all">收入＋支出</option>
+              <option value="expense">僅支出</option>
+              <option value="income">僅收入</option>
+            </select>
             <button type="button" id="prev-month-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-semibold">‹</button>
             <span id="month-label" class="text-sm font-semibold text-slate-700">2026-12</span>
             <button type="button" id="next-month-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-semibold">›</button>
@@ -393,6 +399,7 @@
       let viewMonth = new Date().getMonth();
       let jpyRate = 0.22;
       let selectedSuggestionTag = '新增功能';
+      let pieMode = 'all'; // 'all' | 'expense' | 'income'
 
       const $ = (id) => document.getElementById(id);
 
@@ -622,29 +629,57 @@
 
       function renderPieChart(monthRecords) {
         const container = $('pie-chart-container');
-        const expenses = monthRecords.filter((r) => r.type === 'expense');
-        if (!expenses.length) {
-          container.innerHTML = '<div class="text-sm text-slate-400 py-8">本月尚無支出紀錄</div>';
+        if (!container) return;
+
+        const filtered = monthRecords.filter((r) => {
+          if (pieMode === 'expense') return r.type === 'expense';
+          if (pieMode === 'income') return r.type === 'income';
+          return r.type === 'expense' || r.type === 'income';
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="text-sm text-slate-400 py-8">本月尚無收支紀錄</div>';
           return;
         }
-        const palette = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
-        const totals = {};
-        expenses.forEach((r) => {
-          totals[r.category] = (totals[r.category] || 0) + toTWD(r);
-        });
-        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-        const sum = entries.reduce((s, [, v]) => s + v, 0) || 1;
 
-        let angle = 0;
-        const paths = entries.map(([cat, val], idx) => {
-          const slice = (val / sum) * Math.PI * 2;
+        const palette = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
+        const totals = {};
+        let expSum = 0;
+        let incSum = 0;
+
+        filtered.forEach((r) => {
+          const val = toTWD(r);
+          if (val <= 0) return;
+          if (r.type === 'income') incSum += val;
+          else expSum += val;
+
+          const label = pieMode === 'all'
+            ? `${r.type === 'income' ? '收入' : '支出'}·${r.category || '其他'}`
+            : (r.category || '其他');
+          totals[label] = (totals[label] || 0) + val;
+        });
+
+        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+        const sum = entries.reduce((s, [, v]) => s + v, 0);
+        if (sum <= 0) {
+          container.innerHTML = '<div class="text-sm text-slate-400 py-8">本月尚無有效金額</div>';
+          return;
+        }
+
+        let angle = -Math.PI / 2;
+        const shapes = entries.map(([, val], idx) => {
+          const ratio = val / sum;
+          const color = palette[idx % palette.length];
+          if (entries.length === 1 || ratio >= 0.9999) {
+            return `<circle cx="70" cy="70" r="56" fill="${color}" />`;
+          }
+          const slice = ratio * Math.PI * 2;
           const x1 = 70 + 56 * Math.cos(angle);
           const y1 = 70 + 56 * Math.sin(angle);
           angle += slice;
           const x2 = 70 + 56 * Math.cos(angle);
           const y2 = 70 + 56 * Math.sin(angle);
           const largeArc = slice > Math.PI ? 1 : 0;
-          const color = palette[idx % palette.length];
           return `<path d="M 70 70 L ${x1} ${y1} A 56 56 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${color}" />`;
         }).join('');
 
@@ -652,19 +687,27 @@
           const pct = ((val / sum) * 100).toFixed(1);
           const color = palette[idx % palette.length];
           return `<div class="flex items-center justify-between gap-4 text-sm">
-            <span class="flex items-center gap-2"><i class="w-3 h-3 rounded-full inline-block" style="background:${color}"></i>${cat}</span>
-            <span class="font-semibold text-slate-700">$${Math.round(val).toLocaleString()} (${pct}%)</span>
+            <span class="flex items-center gap-2 truncate"><i class="w-3 h-3 rounded-full inline-block shrink-0" style="background:${color}"></i><span class="truncate">${cat}</span></span>
+            <span class="font-semibold text-slate-700 shrink-0">$${Math.round(val).toLocaleString()} (${pct}%)</span>
           </div>`;
         }).join('');
 
+        const centerTitle = pieMode === 'expense' ? '當月總支出' : (pieMode === 'income' ? '當月總收入' : '當月收支總額');
+        const subSummary = pieMode === 'all'
+          ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+               <span>收入：+$${Math.round(incSum).toLocaleString()}</span>
+               <span>支出：-$${Math.round(expSum).toLocaleString()}</span>
+             </div>`
+          : '';
+
         container.innerHTML = `
           <svg width="140" height="140" viewBox="0 0 140 140" class="shrink-0">
-            ${paths}
+            ${shapes}
             <circle cx="70" cy="70" r="30" fill="#ffffff" />
-            <text x="70" y="68" text-anchor="middle" font-size="10" fill="#64748b">當月總支出</text>
+            <text x="70" y="68" text-anchor="middle" font-size="10" fill="#64748b">${centerTitle}</text>
             <text x="70" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">$${Math.round(sum).toLocaleString()}</text>
           </svg>
-          <div class="w-full max-w-xs space-y-2">${legend}</div>
+          <div class="w-full max-w-xs space-y-2">${legend}${subSummary}</div>
         `;
       }
 
@@ -1021,21 +1064,29 @@
         if (!activeRoomCode) {
           renderLinkedRooms();
           $('link-modal').classList.remove('hidden');
-          showToast('請先連結對方的連結碼建立共用帳本');
+          showToast('請先連結或輸入共用帳本連結碼');
           return;
         }
         activeScope = 'shared';
         renderAll();
+        pullCL3();
       });
 
-      $('logout-btn').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_SESSION_KEY);
-        sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY);
-        isAdminAuthenticated = false;
-        currentEmail = null;
-        updateAdminBadge();
-        $('app-screen').classList.add('hidden');
-        $('auth-screen').classList.remove('hidden');
+      // 分類選擇「其他」時顯示自訂輸入框
+      function syncCustomCategoryInput() {
+        const select = $('tx-category');
+        const customInput = $('tx-custom-category');
+        if (!select || !customInput) return;
+        const isOther = select.value === '其他';
+        customInput.classList.toggle('hidden', !isOther);
+        if (isOther) customInput.focus();
+      }
+      $('tx-category')?.addEventListener('change', syncCustomCategoryInput);
+
+      // 圓餅圖收支模式切換
+      $('pie-mode-select')?.addEventListener('change', (e) => {
+        pieMode = e.target.value || 'all';
+        renderAll();
       });
 
       // 新增與刪除紀錄
@@ -1043,6 +1094,10 @@
         e.preventDefault();
         const acc = getCurrentAccount();
         if (!acc) return;
+        const rawCat = $('tx-category').value;
+        const customCat = ($('tx-custom-category')?.value || '').trim();
+        const finalCategory = rawCat === '其他' && customCat ? customCat : rawCat;
+
         const tx = {
           id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           type: $('tx-type').value,
@@ -1050,7 +1105,7 @@
           date: $('tx-date').value,
           amount: Number($('tx-amount').value),
           rateSnapshot: jpyRate,
-          category: $('tx-category').value,
+          category: finalCategory,
           payer: $('tx-payer').value.trim() || acc.name,
           splitFor: $('tx-split').checked,
           note: $('tx-note').value.trim()
@@ -1066,6 +1121,7 @@
         }
         $('tx-amount').value = '';
         $('tx-note').value = '';
+        if ($('tx-custom-category')) $('tx-custom-category').value = '';
         renderAll();
         showToast('已儲存明細');
       });
