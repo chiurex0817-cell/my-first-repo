@@ -19,7 +19,7 @@
         <div class="flex flex-wrap gap-2 text-xs">
           <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">個人／旅伴模式</span>
           <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">工作室／選品團</span>
-          <span class="px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">v2026.12.29</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">v2026.12.29</span>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 pt-1">雙幣帳本登入</h1>
         <p class="text-sm text-slate-500">使用相同帳號再次登入，會自動還原上次儲存的帳本與設定。</p>
@@ -47,7 +47,6 @@
         <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">登入並載入帳本</button>
       </form>
 
-      <!-- 一般使用者介面保持乾淨，僅提供低調的開發者後台登入入口 -->
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
         <span>本機帳號資料自動保存</span>
         <button type="button" id="open-admin-login-btn" class="hover:text-slate-700 underline underline-offset-2">開發者後台登入</button>
@@ -57,7 +56,6 @@
 
   <!-- 主應用程式 -->
   <div id="app-screen" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
-    <!-- 頂部列 -->
     <header class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -73,7 +71,6 @@
         <button type="button" id="scope-shared-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">多人共用帳本</button>
         <button type="button" id="open-link-modal-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">🔗 帳號連結 / 共用</button>
         <button type="button" id="open-feedback-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100">✉️ 意見信</button>
-        <!-- 僅在管理員專屬帳密登入後才顯示 -->
         <button type="button" id="open-admin-inbox-btn" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">🛠️ 意見後台 <span id="admin-unread-badge" class="ml-1 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-400 text-slate-950">0</span></button>
         <button type="button" id="admin-logout-btn" class="hidden px-3 py-2 rounded-xl text-sm font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200">退出後台</button>
         <button type="button" id="switch-mode-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50">切換模式</button>
@@ -81,7 +78,6 @@
       </div>
     </header>
 
-    <!-- 統計卡片 -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs text-slate-500">本月支出（折合 TWD）</div>
@@ -105,9 +101,7 @@
       </div>
     </section>
 
-    <!-- 表單 + 圖表 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- 新增紀錄 -->
       <form id="tx-form" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-slate-900">新增一筆紀錄</h2>
         <div class="grid grid-cols-2 gap-3">
@@ -134,7 +128,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">金額</label>
-            <input id="tx-amount" type="number" step="any" min="0.01" required placeholder="3800" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="tx-amount" type="number" step="any" min="0.01" required placeholder="500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
 
@@ -169,7 +163,6 @@
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">儲存明細</button>
       </form>
 
-      <!-- 每月收支圓餅圖 -->
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-lg font-bold text-slate-900">每月收支圓餅圖</h2>
@@ -188,7 +181,6 @@
       </div>
     </section>
 
-    <!-- 明細列表 -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold text-slate-900">帳目明細</h2>
@@ -197,7 +189,6 @@
       <div id="tx-list" class="divide-y divide-slate-100"></div>
     </section>
 
-    <!-- 給我建議快捷區塊 -->
     <section id="suggestion-section" class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -218,7 +209,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input id="sug-contact" type="text" placeholder="你的暱稱或信箱（選填）" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="sug-contact" type="text" placeholder="你的回覆信箱（選填）" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
           <input id="sug-text" type="text" required placeholder="例如：希望共用帳本能顯示每筆是誰記的..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
 
@@ -230,11 +221,11 @@
     </section>
   </div>
 
-  <!-- 帳號連結 / CL3 同步彈窗 -->
+  <!-- 帳號連結 / 共用彈窗 -->
   <div id="link-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">帳號連結與共用帳本（CL3）</h3>
+        <h3 class="text-lg font-bold text-slate-900">帳號連結與共用帳本</h3>
         <button type="button" id="close-link-modal-btn" class="px-3 py-1 rounded-lg bg-slate-100 text-sm font-semibold">關閉</button>
       </div>
       <div class="bg-slate-50 rounded-xl p-3 space-y-2">
@@ -252,7 +243,7 @@
         </div>
       </div>
       <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-600">跨裝置同步端點（選填，支援 JSON GET/POST）</label>
+        <label class="block text-xs font-semibold text-slate-600">跨裝置同步端點（選填）</label>
         <div class="flex gap-2">
           <input id="cl3-endpoint-input" type="url" placeholder="https://your-sync-endpoint.example/api" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           <button type="button" id="save-cl3-btn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">儲存</button>
@@ -284,34 +275,14 @@
             <input id="fb-reply" type="email" placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">收件信箱（備用 mailto:）</label>
-            <input id="fb-to" type="email" placeholder="feedback@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">收件 Webhook（選填）</label>
-            <input id="fb-webhook" type="url" placeholder="https://formspree.io/f/xxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-        </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">意見內容</label>
           <textarea id="fb-body" rows="4" required placeholder="例如：希望共用帳本可以顯示每筆是誰新增的..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">送出意見</button>
-          <button type="button" id="fb-mailto-btn" class="px-4 py-2 rounded-xl bg-amber-50 text-amber-800 text-sm font-semibold hover:bg-amber-100">改用郵件軟體寄出</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">送出意見到後台</button>
         </div>
       </form>
-      <div class="border-t border-slate-100 pt-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-600">本機已填寫的意見草稿／紀錄</span>
-          <button type="button" id="fb-clear-btn" class="text-xs text-rose-600 hover:underline">清空紀錄</button>
-        </div>
-        <ul id="fb-history" class="text-xs text-slate-500 space-y-1 max-h-32 overflow-y-auto list-disc pl-4">
-          <li>尚無意見紀錄</li>
-        </ul>
-      </div>
     </div>
   </div>
 
@@ -337,7 +308,6 @@
         <p id="admin-login-error" class="hidden text-xs text-rose-600 font-medium"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">驗證並開啟意見後台</button>
       </form>
-      <p class="text-[11px] text-slate-400">預設開發者帳號：admin@ledger.local / Admin#2026（可在程式碼中修改雜湊或帳密）。</p>
     </div>
   </div>
 
@@ -370,7 +340,6 @@
     </div>
   </div>
 
-  <!-- 輕量提示 -->
   <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg z-50"></div>
 
   <script>
@@ -379,27 +348,22 @@
       const STORAGE_SESSION_KEY = 'dual_ledger_session_v1';
       const STORAGE_RATE_KEY = 'dual_ledger_jpy_rate_v1';
       const STORAGE_CL3_KEY = 'dual_ledger_cl3_endpoint_v1';
-      const STORAGE_FB_KEY = 'dual_ledger_feedback_v1';
       const STORAGE_ADMIN_INBOX_KEY = 'dual_ledger_admin_inbox_v1';
       const STORAGE_ADMIN_SESSION_KEY = 'dual_ledger_admin_session_v1';
       const DEVELOPER_EMAIL = 'admin@ledger.local';
-      // 開發者專屬帳密（預設 admin@ledger.local / Admin#2026，建議部署前自行替換）
-      const ADMIN_CREDENTIALS = {
-        email: 'admin@ledger.local',
-        password: 'Admin#2026'
-      };
+      const ADMIN_CREDENTIALS = { email: 'admin@ledger.local', password: 'Admin#2026' };
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dual_ledger_sync_v1') : null;
 
       let authMode = 'login';
       let currentEmail = null;
       let isAdminAuthenticated = false;
-      let activeScope = 'personal'; // 'personal' | 'shared'
+      let activeScope = 'personal';
       let activeRoomCode = '';
       let viewYear = new Date().getFullYear();
       let viewMonth = new Date().getMonth();
       let jpyRate = 0.22;
       let selectedSuggestionTag = '新增功能';
-      let pieMode = 'all'; // 'all' | 'expense' | 'income'
+      let pieMode = 'all';
 
       const $ = (id) => document.getElementById(id);
 
@@ -412,13 +376,25 @@
         showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
       }
 
+      // Normalize JPY->TWD rate to prevent fallback 1 or inverted rate bugs.
+      function normalizeJpyRate(rate) {
+        const r = Number(rate);
+        return Number.isFinite(r) && r > 0.05 && r < 0.6 ? r : 0.22;
+      }
+
+      function toTWD(tx) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.currency !== 'JPY') return amt;
+        const rate = normalizeJpyRate(tx.rateSnapshot || jpyRate);
+        return amt * rate;
+      }
+
       function readAccounts() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '{}'); } catch { return {}; }
       }
       function writeAccounts(map) {
         localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(map));
       }
-
       function getSharedKey(roomCode) {
         return 'dual_ledger_shared_room_' + roomCode;
       }
@@ -430,35 +406,7 @@
         if (!roomCode) return;
         localStorage.setItem(getSharedKey(roomCode), JSON.stringify(list));
         channel?.postMessage({ type: 'shared_update', roomCode, records: list });
-        pushCL3(roomCode, list);
       }
-
-      async function pushCL3(roomCode, records) {
-        const endpoint = localStorage.getItem(STORAGE_CL3_KEY) || '';
-        if (!endpoint || !roomCode) return;
-        try {
-          await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ roomCode, records, updatedAt: Date.now() })
-          });
-        } catch {}
-      }
-
-      async function pullCL3() {
-        const endpoint = localStorage.getItem(STORAGE_CL3_KEY) || '';
-        if (!endpoint || !activeRoomCode) return;
-        try {
-          const res = await fetch(endpoint + '?roomCode=' + encodeURIComponent(activeRoomCode));
-          if (!res.ok) return;
-          const data = await res.json();
-          if (Array.isArray(data.records)) {
-            localStorage.setItem(getSharedKey(activeRoomCode), JSON.stringify(data.records));
-            renderAll();
-          }
-        } catch {}
-      }
-
       function ensureAccountRecord(email, displayName, password) {
         const accounts = readAccounts();
         const key = email.trim().toLowerCase();
@@ -476,113 +424,64 @@
         }
         return accounts[key];
       }
-
       function getCurrentAccount() {
-        if (!currentEmail) return null;
-        return readAccounts()[currentEmail] || null;
+        return currentEmail ? (readAccounts()[currentEmail] || null) : null;
       }
-
       function saveCurrentAccount(acc) {
         if (!currentEmail || !acc) return;
         const accounts = readAccounts();
         accounts[currentEmail] = acc;
         writeAccounts(accounts);
       }
-
       function setAuthError(msg) {
         const el = $('auth-error');
         if (!el) return;
-        if (!msg) {
-          el.textContent = '';
-          el.classList.add('hidden');
-          return;
-        }
-        el.textContent = msg;
-        el.classList.remove('hidden');
+        el.textContent = msg || '';
+        el.classList.toggle('hidden', !msg);
       }
-
       function switchAuthMode(mode) {
         authMode = mode === 'register' ? 'register' : 'login';
         const isReg = authMode === 'register';
-        $('tab-login').className = !isReg
-          ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm'
-          : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
-        $('tab-register').className = isReg
-          ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm'
-          : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+        $('tab-login').className = !isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+        $('tab-register').className = isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
         $('register-name-wrap').classList.toggle('hidden', !isReg);
         $('auth-submit-btn').textContent = isReg ? '建立帳號並進入帳本' : '登入並載入帳本';
         setAuthError('');
       }
-
       function enterApp(email) {
         const key = String(email || '').trim().toLowerCase();
-        const accounts = readAccounts();
-        const acc = accounts[key];
-        if (!acc) {
-          setAuthError('找不到此帳號，請先註冊新帳號。');
-          return;
-        }
+        const acc = readAccounts()[key];
+        if (!acc) return setAuthError('找不到此帳號，請先註冊新帳號。');
         currentEmail = key;
         activeScope = 'personal';
         activeRoomCode = acc.linkedRooms?.[0] || '';
         localStorage.setItem(STORAGE_SESSION_KEY, key);
-
-        const dateInput = $('tx-date');
-        if (dateInput && !dateInput.value) {
-          dateInput.value = new Date().toISOString().slice(0, 10);
-        }
-        const payerInput = $('tx-payer');
-        if (payerInput) {
-          payerInput.value = acc.name || key.split('@')[0];
-        }
-
+        if ($('tx-date') && !$('tx-date').value) $('tx-date').value = new Date().toISOString().slice(0, 10);
+        if ($('tx-payer')) $('tx-payer').value = acc.name || key.split('@')[0];
         setAuthError('');
         $('auth-screen').classList.add('hidden');
         $('app-screen').classList.remove('hidden');
         renderAll();
-        pullCL3();
       }
 
       $('tab-login')?.addEventListener('click', () => switchAuthMode('login'));
       $('tab-register')?.addEventListener('click', () => switchAuthMode('register'));
-
       $('auth-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const email = ($('auth-email')?.value || '').trim().toLowerCase();
         const password = $('auth-password')?.value || '';
         const displayName = ($('auth-name')?.value || '').trim();
-
-        if (!email) {
-          setAuthError('請輸入帳號 Email。');
-          return;
-        }
-
         const accounts = readAccounts();
         if (authMode === 'register') {
-          if (accounts[email]) {
-            setAuthError('此 Email 已經註冊過了，請改用登入。');
-            return;
-          }
-          if (!password) {
-            setAuthError('請設定登入密碼。');
-            return;
-          }
+          if (accounts[email]) return setAuthError('此 Email 已經註冊過了，請改用登入。');
+          if (!password) return setAuthError('請設定登入密碼。');
           ensureAccountRecord(email, displayName || email.split('@')[0], password);
           showToast('註冊成功，已建立空白帳本');
-          enterApp(email);
-          return;
+          return enterApp(email);
         }
-
         const existing = accounts[email];
-        if (!existing) {
-          setAuthError('查無此帳號，請先切換到「註冊新帳號」。');
-          return;
-        }
-        if (existing.password && existing.password !== password) {
-          setAuthError('密碼錯誤，請再試一次。');
-          return;
-        }
+        if (!existing) return setAuthError('查無此帳號，請先切換到「註冊新帳號」。');
+        if (existing.password && existing.password !== password) return setAuthError('密碼錯誤，請再試一次。');
         enterApp(email);
         showToast(`歡迎回來，${existing.name}`);
       });
@@ -592,13 +491,12 @@
         try {
           const cached = JSON.parse(localStorage.getItem(STORAGE_RATE_KEY) || 'null');
           if (!force && cached && cached.date === today && cached.rate > 0) {
-            jpyRate = cached.rate;
+            jpyRate = normalizeJpyRate(cached.rate);
             $('rate-meta').textContent = `今日快取 (${today})`;
             renderAll();
             return;
           }
         } catch {}
-
         const endpoints = [
           'https://api.frankfurter.app/latest?from=JPY&to=TWD',
           'https://open.er-api.com/v6/latest/JPY'
@@ -609,7 +507,7 @@
             if (!res.ok) continue;
             const json = await res.json();
             const rate = Number(json?.rates?.TWD);
-            if (rate > 0) {
+            if (rate > 0.05 && rate < 0.6) {
               jpyRate = Number(rate.toFixed(4));
               localStorage.setItem(STORAGE_RATE_KEY, JSON.stringify({ date: today, rate: jpyRate }));
               $('rate-meta').textContent = `已更新 (${today})`;
@@ -622,359 +520,324 @@
         renderAll();
       }
 
-      function toTWD(tx) {
-        const amt = Number(tx.amount) || 0;
-        return tx.currency === 'JPY' ? amt * (tx.rateSnapshot || jpyRate) : amt;
-      }
-
       function renderPieChart(monthRecords) {
         const container = $('pie-chart-container');
         if (!container) return;
-
-        const filtered = monthRecords.filter((r) => {
-          if (pieMode === 'expense') return r.type === 'expense';
-          if (pieMode === 'income') return r.type === 'income';
-          return r.type === 'expense' || r.type === 'income';
-        });
-
+        const filtered = monthRecords.filter((r) => pieMode === 'all' ? (r.type === 'expense' || r.type === 'income') : r.type === pieMode);
         if (!filtered.length) {
-          container.innerHTML = '<div class="text-sm text-slate-400 py-8">本月尚無收支紀錄</div>';
+          container.innerHTML = '<div class="text-sm text-slate-400">本月尚無符合條件的收支紀錄</div>';
           return;
         }
-
-        const palette = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
-        const totals = {};
-        let expSum = 0;
-        let incSum = 0;
-
-        filtered.forEach((r) => {
-          const val = toTWD(r);
-          if (val <= 0) return;
-          if (r.type === 'income') incSum += val;
-          else expSum += val;
-
-          const label = pieMode === 'all'
-            ? `${r.type === 'income' ? '收入' : '支出'}·${r.category || '其他'}`
-            : (r.category || '其他');
-          totals[label] = (totals[label] || 0) + val;
-        });
-
-        const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
-        const sum = entries.reduce((s, [, v]) => s + v, 0);
-        if (sum <= 0) {
-          container.innerHTML = '<div class="text-sm text-slate-400 py-8">本月尚無有效金額</div>';
-          return;
+        const totals = new Map();
+        for (const r of filtered) {
+          const key = `${r.type === 'income' ? '收入' : '支出'}・${r.category || '其他'}`;
+          totals.set(key, (totals.get(key) || 0) + toTWD(r));
         }
-
-        let angle = -Math.PI / 2;
-        const shapes = entries.map(([, val], idx) => {
-          const ratio = val / sum;
+        const entries = [...totals.entries()].sort((a, b) => b[1] - a[1]);
+        const grandTotal = entries.reduce((s, [, v]) => s + v, 0) || 1;
+        const palette = ['#0f172a', '#4f46e5', '#059669', '#d97706', '#e11d48', '#0284c7', '#7c3aed', '#64748b'];
+        let angleAcc = 0;
+        const paths = entries.map(([, value], idx) => {
+          const ratio = value / grandTotal;
+          const angle = ratio * Math.PI * 2;
           const color = palette[idx % palette.length];
-          if (entries.length === 1 || ratio >= 0.9999) {
-            return `<circle cx="70" cy="70" r="56" fill="${color}" />`;
-          }
-          const slice = ratio * Math.PI * 2;
-          const x1 = 70 + 56 * Math.cos(angle);
-          const y1 = 70 + 56 * Math.sin(angle);
-          angle += slice;
-          const x2 = 70 + 56 * Math.cos(angle);
-          const y2 = 70 + 56 * Math.sin(angle);
-          const largeArc = slice > Math.PI ? 1 : 0;
-          return `<path d="M 70 70 L ${x1} ${y1} A 56 56 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${color}" />`;
+          if (entries.length === 1 && ratio >= 0.9999) return `<circle cx="90" cy="90" r="78" fill="${color}" />`;
+          const x1 = 90 + 78 * Math.cos(angleAcc - Math.PI / 2);
+          const y1 = 90 + 78 * Math.sin(angleAcc - Math.PI / 2);
+          angleAcc += angle;
+          const x2 = 90 + 78 * Math.cos(angleAcc - Math.PI / 2);
+          const y2 = 90 + 78 * Math.sin(angleAcc - Math.PI / 2);
+          return `<path d="M 90 90 L ${x1.toFixed(2)} ${y1.toFixed(2)} A 78 78 0 ${angle > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${color}" />`;
         }).join('');
+        const legend = entries.map(([label, value], idx) => `
+          <div class="flex items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full inline-block" style="background:${palette[idx % palette.length]}"></span><span class="text-slate-700 font-medium">${label}</span></div>
+            <span class="text-slate-900 font-semibold">NT$ ${Math.round(value).toLocaleString()} (${((value / grandTotal) * 100).toFixed(1)}%)</span>
+          </div>
+        `).join('');
+        container.innerHTML = `<svg width="180" height="180" viewBox="0 0 180 180" class="shrink-0">${paths}</svg><div class="flex-1 w-full space-y-2">${legend}</div>`;
+      }
 
-        const legend = entries.map(([cat, val], idx) => {
-          const pct = ((val / sum) * 100).toFixed(1);
-          const color = palette[idx % palette.length];
-          return `<div class="flex items-center justify-between gap-4 text-sm">
-            <span class="flex items-center gap-2 truncate"><i class="w-3 h-3 rounded-full inline-block shrink-0" style="background:${color}"></i><span class="truncate">${cat}</span></span>
-            <span class="font-semibold text-slate-700 shrink-0">$${Math.round(val).toLocaleString()} (${pct}%)</span>
-          </div>`;
-        }).join('');
-
-        const centerTitle = pieMode === 'expense' ? '當月總支出' : (pieMode === 'income' ? '當月總收入' : '當月收支總額');
-        const subSummary = pieMode === 'all'
-          ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-               <span>收入：+$${Math.round(incSum).toLocaleString()}</span>
-               <span>支出：-$${Math.round(expSum).toLocaleString()}</span>
-             </div>`
-          : '';
-
-        container.innerHTML = `
-          <svg width="140" height="140" viewBox="0 0 140 140" class="shrink-0">
-            ${shapes}
-            <circle cx="70" cy="70" r="30" fill="#ffffff" />
-            <text x="70" y="68" text-anchor="middle" font-size="10" fill="#64748b">${centerTitle}</text>
-            <text x="70" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">$${Math.round(sum).toLocaleString()}</text>
-          </svg>
-          <div class="w-full max-w-xs space-y-2">${legend}${subSummary}</div>
-        `;
+      function getActiveRecords() {
+        const acc = getCurrentAccount();
+        if (!acc) return [];
+        return (activeScope === 'shared' && activeRoomCode) ? readSharedRecords(activeRoomCode) : (acc.personalRecords || []);
+      }
+      function saveActiveRecords(records) {
+        const acc = getCurrentAccount();
+        if (!acc) return;
+        if (activeScope === 'shared' && activeRoomCode) writeSharedRecords(activeRoomCode, records);
+        else { acc.personalRecords = records; saveCurrentAccount(acc); }
       }
 
       function renderAll() {
         const acc = getCurrentAccount();
         if (!acc) return;
-
-        const isShared = activeScope === 'shared' && Boolean(activeRoomCode);
-        $('ledger-title').textContent = isShared
-          ? `${acc.name} 的共用帳本（${activeRoomCode}）`
-          : `${acc.name} 的帳本`;
-        $('ledger-subtitle').textContent = isShared ? '多人共用帳本（即時連動）' : '個人記帳';
+        const isShared = activeScope === 'shared' && !!activeRoomCode;
         $('mode-badge').textContent = acc.mode === 'studio' ? '工作室／選品團模式' : '個人／旅伴模式';
+        $('ledger-title').textContent = isShared ? `共用帳本 (${activeRoomCode})` : `${acc.name} 的帳本`;
+        $('ledger-subtitle').textContent = isShared ? '多人共用對帳模式' : '個人記帳模式';
+        $('stat-rate').textContent = Number(jpyRate).toFixed(3);
+        $('month-label').textContent = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
 
-        $('scope-personal-btn').className = !isShared
-          ? 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white'
-          : 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-        $('scope-shared-btn').className = isShared
-          ? 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white'
-          : 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-
-        const records = isShared ? readSharedRecords(activeRoomCode) : (acc.personalRecords || []);
-        const ym = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
-        $('month-label').textContent = ym;
-
-        const monthRecords = records.filter((r) => (r.date || '').startsWith(ym));
-        const exp = monthRecords.filter((r) => r.type === 'expense').reduce((s, r) => s + toTWD(r), 0);
-        const inc = monthRecords.filter((r) => r.type === 'income').reduce((s, r) => s + toTWD(r), 0);
-        const splitRecords = records.filter((r) => r.splitFor);
-        const splitDelta = splitRecords.reduce((s, r) => s + (r.type === 'expense' ? toTWD(r) * 0.5 : 0), 0);
-
-        $('stat-expense').textContent = '$' + Math.round(exp).toLocaleString();
-        $('stat-income').textContent = '$' + Math.round(inc).toLocaleString();
-        $('stat-rate').textContent = jpyRate.toFixed(4);
-
-        const splitCard = $('stat-split-card');
-        if (isShared || splitRecords.length > 0) {
-          splitCard.classList.remove('hidden');
-          $('stat-split').textContent = (splitDelta >= 0 ? '+$' : '-$') + Math.round(Math.abs(splitDelta)).toLocaleString();
-        } else {
-          splitCard.classList.add('hidden');
+        const records = getActiveRecords();
+        const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+        const monthRecords = records.filter((r) => String(r.date || '').startsWith(monthPrefix));
+        let expenseTwd = 0, incomeTwd = 0, splitBalance = 0;
+        for (const r of monthRecords) {
+          const twd = toTWD(r);
+          if (r.type === 'income') incomeTwd += twd; else expenseTwd += twd;
+          if (r.split) splitBalance += (r.payer === acc.name ? twd / 2 : -twd / 2);
         }
+        $('stat-expense').textContent = `NT$ ${Math.round(expenseTwd).toLocaleString()}`;
+        $('stat-income').textContent = `NT$ ${Math.round(incomeTwd).toLocaleString()}`;
+        $('stat-split-card').classList.toggle('hidden', !isShared);
+        if (isShared) $('stat-split').textContent = `${splitBalance >= 0 ? '+' : ''}NT$ ${Math.round(splitBalance).toLocaleString()}`;
 
         renderPieChart(monthRecords);
 
         $('tx-count').textContent = `${records.length} 筆`;
-        if (!records.length) {
-          $('tx-list').innerHTML = '<div class="py-6 text-center text-sm text-slate-400">目前沒有紀錄</div>';
-          return;
-        }
-        $('tx-list').innerHTML = records.slice().reverse().map((r) => `
-          <div class="py-3 flex items-center justify-between gap-3 text-sm">
-            <div>
-              <div class="font-semibold text-slate-900">${r.category} ${r.note ? '· ' + r.note : ''}</div>
-              <div class="text-xs text-slate-500">${r.date} · 付款人：${r.payer || acc.name}${r.splitFor ? ' · 分帳' : ''}</div>
+        $('tx-list').innerHTML = records.length ? [...records].reverse().map((r) => {
+          const twd = Math.round(toTWD(r));
+          const rateInfo = r.currency === 'JPY' ? `約 NT$ ${twd.toLocaleString()} @ ${normalizeJpyRate(r.rateSnapshot || jpyRate)}` : '台幣';
+          return `
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <span class="px-2 py-0.5 rounded-md text-xs ${r.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${r.type === 'income' ? '收入' : '支出'}</span>
+                  <span>${r.category || '其他'}</span>
+                  ${r.split ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800">分帳</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${r.date}・付款人：${r.payer || '-'}${r.note ? `・${r.note}` : ''}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-sm font-bold ${r.type === 'income' ? 'text-emerald-600' : 'text-slate-900'}">${r.currency} ${Number(r.amount).toLocaleString()}</div>
+                  <div class="text-[11px] text-slate-400">${rateInfo}</div>
+                </div>
+                <button type="button" data-del-id="${r.id}" class="text-xs text-rose-600 hover:underline">刪除</button>
+              </div>
             </div>
-            <div class="flex items-center gap-3">
-              <span class="font-bold ${r.type === 'expense' ? 'text-slate-900' : 'text-emerald-600'}">
-                ${r.type === 'expense' ? '-' : '+'}${r.currency === 'JPY' ? '¥' : '$'}${Number(r.amount).toLocaleString()}
-              </span>
-              <button type="button" data-del="${r.id}" class="text-xs text-rose-600 hover:underline">刪除</button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('') : '<div class="py-6 text-center text-sm text-slate-400">尚無帳目紀錄</div>';
+        syncAdminUI();
       }
 
-      function renderLinkedRooms() {
+      $('tx-category')?.addEventListener('change', (e) => {
+        const isOther = e.target.value === '其他';
+        $('tx-custom-category').classList.toggle('hidden', !isOther);
+        if (!isOther) $('tx-custom-category').value = '';
+      });
+      $('tx-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const acc = getCurrentAccount();
+        if (!acc) return;
+        const currency = $('tx-currency').value === 'JPY' ? 'JPY' : 'TWD';
+        const amount = Number($('tx-amount').value);
+        if (!(amount > 0)) return;
+        const rawCat = $('tx-category').value;
+        const customCat = $('tx-custom-category').value.trim();
+        const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
+        const rateSnapshot = currency === 'JPY' ? normalizeJpyRate(jpyRate) : 1;
+        const tx = {
+          id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
+          type: $('tx-type').value,
+          currency,
+          amount,
+          rateSnapshot,
+          amountTwd: Number((amount * rateSnapshot).toFixed(2)),
+          date: $('tx-date').value || new Date().toISOString().slice(0, 10),
+          category,
+          payer: $('tx-payer').value.trim() || acc.name,
+          split: $('tx-split').checked,
+          note: $('tx-note').value.trim()
+        };
+        saveActiveRecords([...getActiveRecords(), tx]);
+        $('tx-amount').value = '';
+        $('tx-note').value = '';
+        $('tx-custom-category').value = '';
+        $('tx-custom-category').classList.add('hidden');
+        $('tx-category').value = '餐飲';
+        renderAll();
+        showToast('已儲存明細');
+      });
+      $('tx-list')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-id]');
+        if (!btn) return;
+        saveActiveRecords(getActiveRecords().filter((r) => r.id !== btn.getAttribute('data-del-id')));
+        renderAll();
+        showToast('已刪除明細');
+      });
+      $('pie-mode-select')?.addEventListener('change', (e) => { pieMode = e.target.value; renderAll(); });
+      $('prev-month-btn')?.addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
+      $('next-month-btn')?.addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
+      $('refresh-rate-btn')?.addEventListener('click', () => fetchDailyJpyRate(true));
+      $('scope-personal-btn')?.addEventListener('click', () => { activeScope = 'personal'; renderAll(); });
+      $('scope-shared-btn')?.addEventListener('click', () => {
+        const acc = getCurrentAccount();
+        activeRoomCode = activeRoomCode || acc?.linkedRooms?.[0] || '';
+        if (!activeRoomCode) { $('link-modal').classList.remove('hidden'); return showToast('請先連結對方的連結碼建立共用帳本'); }
+        activeScope = 'shared';
+        renderAll();
+      });
+      $('switch-mode-btn')?.addEventListener('click', () => {
+        const acc = getCurrentAccount();
+        if (!acc) return;
+        acc.mode = acc.mode === 'studio' ? 'personal' : 'studio';
+        saveCurrentAccount(acc);
+        renderAll();
+      });
+      $('logout-btn')?.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+        currentEmail = null;
+        $('app-screen').classList.add('hidden');
+        $('auth-screen').classList.remove('hidden');
+      });
+
+      // 共用連結彈窗
+      $('open-link-modal-btn')?.addEventListener('click', () => {
         const acc = getCurrentAccount();
         if (!acc) return;
         $('my-link-code').value = acc.linkCode;
         $('cl3-endpoint-input').value = localStorage.getItem(STORAGE_CL3_KEY) || '';
-        const rooms = acc.linkedRooms || [];
-        $('linked-rooms-list').innerHTML = rooms.length
-          ? rooms.map((code) => `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg">
-              <span class="font-mono">${code}</span>
-              <button type="button" data-room="${code}" class="text-xs px-2.5 py-1 rounded bg-indigo-600 text-white">切換進入</button>
-            </div>`).join('')
-          : '<div class="text-xs text-slate-400">尚未連結其他帳號</div>';
-      }
+        $('linked-rooms-list').innerHTML = (acc.linkedRooms || []).map((c) => `<div class="px-3 py-1.5 rounded-lg bg-slate-50 font-mono text-xs">${c}</div>`).join('') || '<div class="text-xs text-slate-400">尚未加入共用帳本</div>';
+        $('link-modal').classList.remove('hidden');
+      });
+      $('close-link-modal-btn')?.addEventListener('click', () => $('link-modal').classList.add('hidden'));
+      $('copy-link-code-btn')?.addEventListener('click', () => {
+        const el = $('my-link-code');
+        el.select();
+        try { document.execCommand('copy'); } catch {}
+        showToast('已複製連結碼');
+      });
+      $('connect-peer-btn')?.addEventListener('click', () => {
+        const code = ($('peer-link-code').value || '').trim().toUpperCase();
+        const acc = getCurrentAccount();
+        if (!code || !acc) return;
+        acc.linkedRooms = Array.from(new Set([...(acc.linkedRooms || []), code]));
+        saveCurrentAccount(acc);
+        activeRoomCode = code;
+        activeScope = 'shared';
+        $('link-modal').classList.add('hidden');
+        renderAll();
+        showToast(`已連結共用帳本 ${code}`);
+      });
+      $('save-cl3-btn')?.addEventListener('click', () => {
+        localStorage.setItem(STORAGE_CL3_KEY, ($('cl3-endpoint-input').value || '').trim());
+        showToast('已儲存同步端點');
+      });
 
-      function renderFeedbackHistory() {
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem(STORAGE_FB_KEY) || '[]'); } catch {}
-        $('fb-history').innerHTML = list.length
-          ? list.map((item) => `<li>[${item.time}] ${item.type}：${item.body} (${item.status})</li>`).join('')
-          : '<li>尚無意見紀錄</li>';
-      }
-
+      // 意見信與後台
       function readAdminInbox() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]'); } catch { return []; }
       }
-
       function writeAdminInbox(list) {
-        localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(list.slice(0, 200)));
-        updateAdminBadge();
-        channel?.postMessage({ type: 'admin_inbox_update' });
+        localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(list));
+        syncAdminUI();
       }
-
-      function updateAdminBadge() {
+      function pushFeedbackToAdmin(item) {
         const list = readAdminInbox();
-        const unread = list.filter((item) => item.status === 'unread').length;
-        const badge = $('admin-unread-badge');
-        if (badge) badge.textContent = String(unread);
-        const inboxBtn = $('open-admin-inbox-btn');
-        const logoutAdminBtn = $('admin-logout-btn');
-        if (inboxBtn) inboxBtn.classList.toggle('hidden', !isAdminAuthenticated);
-        if (logoutAdminBtn) logoutAdminBtn.classList.toggle('hidden', !isAdminAuthenticated);
-      }
-
-      function setAdminLoginError(msg) {
-        const el = $('admin-login-error');
-        if (!el) return;
-        if (!msg) {
-          el.textContent = '';
-          el.classList.add('hidden');
-          return;
-        }
-        el.textContent = msg;
-        el.classList.remove('hidden');
-      }
-
-      function grantAdminAccess(email) {
-        isAdminAuthenticated = true;
-        sessionStorage.setItem(STORAGE_ADMIN_SESSION_KEY, email);
-        updateAdminBadge();
-        if (!currentEmail) {
-          ensureAccountRecord(email, '開發者', '');
-          enterApp(email);
-        }
-      }
-
-      function revokeAdminAccess() {
-        isAdminAuthenticated = false;
-        sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY);
-        $('admin-inbox-modal')?.classList.add('hidden');
-        updateAdminBadge();
-        showToast('已退出開發者後台');
-      }
-
-      function appendToAdminInbox(entry) {
-        const list = readAdminInbox();
-        list.unshift({
-          id: 'fb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          status: 'unread',
-          adminNote: '',
-          ...entry
-        });
+        list.unshift({ id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6), status: 'unread', createdAt: new Date().toISOString(), ...item });
         writeAdminInbox(list);
       }
-
-      function renderAdminInbox() {
-        const container = $('admin-inbox-list');
-        if (!container) return;
-        const statusFilter = $('admin-filter-status')?.value || 'all';
-        const kw = ($('admin-search-input')?.value || '').trim().toLowerCase();
-        const list = readAdminInbox().filter((item) => {
-          if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-          if (!kw) return true;
-          const hay = `${item.type || ''} ${item.replyTo || ''} ${item.account || ''} ${item.body || ''}`.toLowerCase();
-          return hay.includes(kw);
+      function syncAdminUI() {
+        const unread = readAdminInbox().filter((x) => x.status === 'unread').length;
+        $('admin-unread-badge').textContent = String(unread);
+        $('open-admin-inbox-btn').classList.toggle('hidden', !isAdminAuthenticated);
+        $('admin-logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
+      }
+      $('suggestion-tags')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sug-tag');
+        if (!btn) return;
+        selectedSuggestionTag = btn.dataset.tag || '新增功能';
+        document.querySelectorAll('.sug-tag').forEach((el) => {
+          el.className = el === btn ? 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900' : 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
         });
-
-        if (!list.length) {
-          container.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">目前沒有符合條件的意見信</div>';
-          return;
+      });
+      $('quick-suggestion-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const body = $('sug-text').value.trim();
+        if (!body) return;
+        pushFeedbackToAdmin({ source: '快捷建議', type: selectedSuggestionTag, replyEmail: $('sug-contact').value.trim(), body });
+        $('sug-text').value = '';
+        $('sug-status').textContent = '已送出至開發者意見後台，感謝你的建議！';
+        showToast('建議已送出');
+      });
+      $('open-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
+      $('open-feedback-from-card-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
+      $('close-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.add('hidden'));
+      $('feedback-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const body = $('fb-body').value.trim();
+        if (!body) return;
+        pushFeedbackToAdmin({ source: '意見信', type: $('fb-type').value, replyEmail: $('fb-reply').value.trim(), body });
+        $('fb-body').value = '';
+        $('feedback-modal').classList.add('hidden');
+        showToast('意見信已送出至後台');
+      });
+      $('open-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.remove('hidden'));
+      $('close-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
+      $('admin-login-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = $('admin-login-email').value.trim().toLowerCase();
+        const pass = $('admin-login-password').value;
+        if (email === ADMIN_CREDENTIALS.email.toLowerCase() && pass === ADMIN_CREDENTIALS.password) {
+          isAdminAuthenticated = true;
+          sessionStorage.setItem(STORAGE_ADMIN_SESSION_KEY, '1');
+          $('admin-login-error').classList.add('hidden');
+          $('admin-login-modal').classList.add('hidden');
+          if (!currentEmail) { ensureAccountRecord(DEVELOPER_EMAIL, '開發者', pass); enterApp(DEVELOPER_EMAIL); }
+          syncAdminUI();
+          renderAdminInbox();
+          $('admin-inbox-modal').classList.remove('hidden');
+          showToast('已登入開發者意見後台');
+        } else {
+          $('admin-login-error').textContent = '管理員帳號或密碼錯誤';
+          $('admin-login-error').classList.remove('hidden');
         }
-
-        const statusLabel = {
-          unread: '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">未讀</span>',
-          read: '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">已讀</span>',
-          replied: '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">已回覆</span>'
-        };
-
-        container.innerHTML = list.map((item) => `
-          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 bg-slate-50/60">
+      });
+      function renderAdminInbox() {
+        const status = $('admin-filter-status').value;
+        const q = ($('admin-search-input').value || '').trim().toLowerCase();
+        const rows = readAdminInbox().filter((x) => {
+          if (status !== 'all' && x.status !== status) return false;
+          if (!q) return true;
+          return [x.type, x.replyEmail, x.body, x.source].some((v) => String(v || '').toLowerCase().includes(q));
+        });
+        $('admin-inbox-list').innerHTML = rows.length ? rows.map((x) => `
+          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex flex-wrap items-center gap-2">
-                ${statusLabel[item.status] || statusLabel.unread}
-                <span class="font-bold text-slate-800">${item.type || '意見'}</span>
-                <span class="text-slate-500">帳號：${item.account || '訪客'}</span>
-                <span class="text-slate-500">回覆信箱：${item.replyTo || '未填寫'}</span>
-              </div>
-              <span class="text-slate-400">${item.time || ''}</span>
+              <span class="font-semibold text-slate-900">[${x.source || '意見'}] ${x.type || ''}</span>
+              <span class="text-slate-400">${new Date(x.createdAt).toLocaleString()}</span>
             </div>
-            <p class="text-sm text-slate-900 whitespace-pre-wrap">${item.body || ''}</p>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" data-admin-status="read" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">標記已讀</button>
-                <button type="button" data-admin-status="replied" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">標記已回覆</button>
-                ${item.replyTo ? `<a href="mailto:${encodeURIComponent(item.replyTo)}?subject=${encodeURIComponent('回覆你的帳本意見')}" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">寄信回覆</a>` : ''}
-                <button type="button" data-admin-del="${item.id}" class="px-2.5 py-1 rounded-lg text-rose-600 text-xs font-semibold hover:bg-rose-50">刪除</button>
+            <div class="text-sm text-slate-800 whitespace-pre-wrap">${x.body}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500">回覆信箱：${x.replyEmail || '未填寫'}</span>
+              <div class="flex gap-1.5">
+                <button type="button" data-fb-status="read" data-fb-id="${x.id}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200">已讀</button>
+                <button type="button" data-fb-status="replied" data-fb-id="${x.id}" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">已回覆</button>
               </div>
             </div>
           </div>
-        `).join('');
+        `).join('') : '<div class="text-sm text-slate-400 text-center py-8">目前沒有符合條件的意見紀錄</div>';
       }
-
-      // 開發者專屬帳密登入與意見信後台事件
-      $('open-admin-login-btn')?.addEventListener('click', () => {
-        if (isAdminAuthenticated) {
-          renderAdminInbox();
-          $('admin-inbox-modal').classList.remove('hidden');
-          return;
-        }
-        setAdminLoginError('');
-        $('admin-login-modal').classList.remove('hidden');
-      });
-      $('close-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
-
-      $('admin-login-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = ($('admin-login-email')?.value || '').trim().toLowerCase();
-        const password = $('admin-login-password')?.value || '';
-        if (email !== ADMIN_CREDENTIALS.email.toLowerCase() || password !== ADMIN_CREDENTIALS.password) {
-          setAdminLoginError('管理員帳號或密碼錯誤。');
-          return;
-        }
-        setAdminLoginError('');
-        $('admin-login-modal').classList.add('hidden');
-        $('admin-login-password').value = '';
-        grantAdminAccess(email);
-        renderAdminInbox();
-        $('admin-inbox-modal').classList.remove('hidden');
-        showToast('已驗證開發者身分，開啟意見後台');
-      });
-
-      $('admin-logout-btn')?.addEventListener('click', revokeAdminAccess);
-
-      $('open-admin-inbox-btn')?.addEventListener('click', () => {
-        if (!isAdminAuthenticated) {
-          setAdminLoginError('');
-          $('admin-login-modal').classList.remove('hidden');
-          return;
-        }
-        renderAdminInbox();
-        $('admin-inbox-modal').classList.remove('hidden');
-      });
+      $('open-admin-inbox-btn')?.addEventListener('click', () => { if (!isAdminAuthenticated) return; renderAdminInbox(); $('admin-inbox-modal').classList.remove('hidden'); });
       $('close-admin-inbox-btn')?.addEventListener('click', () => $('admin-inbox-modal').classList.add('hidden'));
+      $('admin-logout-btn')?.addEventListener('click', () => {
+        isAdminAuthenticated = false;
+        sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY);
+        $('admin-inbox-modal').classList.add('hidden');
+        syncAdminUI();
+        showToast('已退出意見後台');
+      });
       $('admin-filter-status')?.addEventListener('change', renderAdminInbox);
       $('admin-search-input')?.addEventListener('input', renderAdminInbox);
-
       $('admin-inbox-list')?.addEventListener('click', (e) => {
-        const statusBtn = e.target.closest('[data-admin-status]');
-        if (statusBtn) {
-          const id = statusBtn.dataset.id;
-          const nextStatus = statusBtn.dataset.adminStatus;
-          const list = readAdminInbox().map((item) => item.id === id ? { ...item, status: nextStatus } : item);
-          writeAdminInbox(list);
-          renderAdminInbox();
-          showToast(nextStatus === 'replied' ? '已標記為已回覆' : '已標記為已讀');
-          return;
-        }
-        const delBtn = e.target.closest('[data-admin-del]');
-        if (delBtn) {
-          const list = readAdminInbox().filter((item) => item.id !== delBtn.dataset.adminDel);
-          writeAdminInbox(list);
-          renderAdminInbox();
-          showToast('已刪除該則意見');
-        }
-      });
-
-      $('admin-clear-btn')?.addEventListener('click', () => {
-        writeAdminInbox([]);
+        const btn = e.target.closest('[data-fb-status]');
+        if (!btn) return;
+        writeAdminInbox(readAdminInbox().map((x) => x.id === btn.getAttribute('data-fb-id') ? { ...x, status: btn.getAttribute('data-fb-status') } : x));
         renderAdminInbox();
-        showToast('已清空意見後台');
       });
-
       $('admin-export-btn')?.addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(readAdminInbox(), null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -983,370 +846,14 @@
         a.download = `feedback-inbox-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('已匯出意見後台 JSON');
       });
+      $('admin-clear-btn')?.addEventListener('click', () => { writeAdminInbox([]); renderAdminInbox(); showToast('已清空後台意見'); });
 
-      // 頁面內「給我建議」快捷卡片
-      $('open-feedback-from-card-btn')?.addEventListener('click', () => {
-        renderFeedbackHistory();
-        $('feedback-modal').classList.remove('hidden');
-      });
-
-      $('suggestion-tags')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.sug-tag');
-        if (!btn) return;
-        selectedSuggestionTag = btn.dataset.tag || '新增功能';
-        document.querySelectorAll('#suggestion-tags .sug-tag').forEach((el) => {
-          const active = el === btn;
-          el.className = active
-            ? 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900'
-            : 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
-        });
-      });
-
-      $('quick-suggestion-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const body = $('sug-text').value.trim();
-        if (!body) return;
-        const contact = $('sug-contact').value.trim();
-        const payload = {
-          type: `建議：${selectedSuggestionTag}`,
-          replyTo: contact,
-          body,
-          account: currentEmail || 'unknown',
-          time: new Date().toLocaleString()
-        };
-        appendToAdminInbox(payload);
-
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem(STORAGE_FB_KEY) || '[]'); } catch {}
-        list.unshift({ ...payload, status: '已送達後台' });
-        localStorage.setItem(STORAGE_FB_KEY, JSON.stringify(list.slice(0, 30)));
-
-        $('sug-text').value = '';
-        $('sug-status').textContent = `最新狀態：已送達後台（${payload.time}）`;
-        renderFeedbackHistory();
-        renderAdminInbox();
-        showToast('感謝建議，已送達後台');
-      });
-
-      channel?.addEventListener('message', (ev) => {
-        if (ev.data?.type === 'shared_update' && ev.data.roomCode === activeRoomCode) {
-          renderAll();
-        } else if (ev.data?.type === 'admin_inbox_update') {
-          updateAdminBadge();
-          if (!$('admin-inbox-modal')?.classList.contains('hidden')) {
-            renderAdminInbox();
-          }
-        }
-      });
-
-      // 模式與範圍切換
-      $('switch-mode-btn').addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        acc.mode = acc.mode === 'studio' ? 'personal' : 'studio';
-        saveCurrentAccount(acc);
-        renderAll();
-      });
-
-      $('scope-personal-btn').addEventListener('click', () => {
-        activeScope = 'personal';
-        renderAll();
-      });
-
-      $('scope-shared-btn').addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        if (!activeRoomCode) {
-          activeRoomCode = acc.linkedRooms?.[0] || '';
-        }
-        if (!activeRoomCode) {
-          renderLinkedRooms();
-          $('link-modal').classList.remove('hidden');
-          showToast('請先連結或輸入共用帳本連結碼');
-          return;
-        }
-        activeScope = 'shared';
-        renderAll();
-        pullCL3();
-      });
-
-      // 分類選擇「其他」時顯示自訂輸入框
-      function syncCustomCategoryInput() {
-        const select = $('tx-category');
-        const customInput = $('tx-custom-category');
-        if (!select || !customInput) return;
-        const isOther = select.value === '其他';
-        customInput.classList.toggle('hidden', !isOther);
-        if (isOther) customInput.focus();
-      }
-      $('tx-category')?.addEventListener('change', syncCustomCategoryInput);
-
-      // 圓餅圖收支模式切換
-      $('pie-mode-select')?.addEventListener('change', (e) => {
-        pieMode = e.target.value || 'all';
-        renderAll();
-      });
-
-      // 新增與刪除紀錄
-      $('tx-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        const rawCat = $('tx-category').value;
-        const customCat = ($('tx-custom-category')?.value || '').trim();
-        const finalCategory = rawCat === '其他' && customCat ? customCat : rawCat;
-
-        const tx = {
-          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type: $('tx-type').value,
-          currency: $('tx-currency').value,
-          date: $('tx-date').value,
-          amount: Number($('tx-amount').value),
-          rateSnapshot: jpyRate,
-          category: finalCategory,
-          payer: $('tx-payer').value.trim() || acc.name,
-          splitFor: $('tx-split').checked,
-          note: $('tx-note').value.trim()
-        };
-        if (activeScope === 'shared' && activeRoomCode) {
-          const list = readSharedRecords(activeRoomCode);
-          list.push(tx);
-          writeSharedRecords(activeRoomCode, list);
-        } else {
-          acc.personalRecords = acc.personalRecords || [];
-          acc.personalRecords.push(tx);
-          saveCurrentAccount(acc);
-        }
-        $('tx-amount').value = '';
-        $('tx-note').value = '';
-        if ($('tx-custom-category')) $('tx-custom-category').value = '';
-        renderAll();
-        showToast('已儲存明細');
-      });
-
-      $('tx-list').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-del]');
-        if (!btn) return;
-        const id = btn.dataset.del;
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        if (activeScope === 'shared' && activeRoomCode) {
-          const list = readSharedRecords(activeRoomCode).filter((r) => r.id !== id);
-          writeSharedRecords(activeRoomCode, list);
-        } else {
-          acc.personalRecords = (acc.personalRecords || []).filter((r) => r.id !== id);
-          saveCurrentAccount(acc);
-        }
-        renderAll();
-        showToast('已刪除紀錄');
-      });
-
-      // 月份切換與匯率
-      $('prev-month-btn').addEventListener('click', () => {
-        viewMonth -= 1;
-        if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
-        renderAll();
-      });
-      $('next-month-btn').addEventListener('click', () => {
-        viewMonth += 1;
-        if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-        renderAll();
-      });
-      $('refresh-rate-btn').addEventListener('click', () => fetchDailyJpyRate(true));
-
-      // 帳號連結彈窗
-      $('open-link-modal-btn').addEventListener('click', () => {
-        renderLinkedRooms();
-        $('link-modal').classList.remove('hidden');
-      });
-      $('close-link-modal-btn').addEventListener('click', () => $('link-modal').classList.add('hidden'));
-      $('copy-link-code-btn').addEventListener('click', () => {
-        const el = $('my-link-code');
-        el.select();
-        try { document.execCommand('copy'); } catch {}
-        showToast('已複製連結碼');
-      });
-      $('connect-peer-btn').addEventListener('click', () => {
-        const code = $('peer-link-code').value.trim().toUpperCase();
-        const acc = getCurrentAccount();
-        if (!code || !acc) return;
-        acc.linkedRooms = Array.from(new Set([...(acc.linkedRooms || []), code]));
-        saveCurrentAccount(acc);
-        activeRoomCode = code;
-        activeScope = 'shared';
-        renderLinkedRooms();
-        renderAll();
-        $('link-modal').classList.add('hidden');
-        showToast(`已連結共用帳本 ${code}`);
-      });
-      $('linked-rooms-list').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-room]');
-        if (!btn) return;
-        activeRoomCode = btn.dataset.room;
-        activeScope = 'shared';
-        renderAll();
-        $('link-modal').classList.add('hidden');
-      });
-      $('save-cl3-btn').addEventListener('click', () => {
-        localStorage.setItem(STORAGE_CL3_KEY, $('cl3-endpoint-input').value.trim());
-        showToast('已儲存 CL3 同步端點');
-        pullCL3();
-      });
-
-      // 意見信彈窗
-      $('open-feedback-btn').addEventListener('click', () => {
-        renderFeedbackHistory();
-        $('feedback-modal').classList.remove('hidden');
-      });
-      $('close-feedback-btn').addEventListener('click', () => $('feedback-modal').classList.add('hidden'));
-
-      $('feedback-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const payload = {
-          type: $('fb-type').value,
-          replyTo: $('fb-reply').value.trim(),
-          to: $('fb-to').value.trim(),
-          body: $('fb-body').value.trim(),
-          account: currentEmail || 'unknown',
-          time: new Date().toLocaleString()
-        };
-        let status = '已存本機';
-        const webhook = $('fb-webhook').value.trim();
-        if (webhook) {
-          try {
-            const res = await fetch(webhook, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            status = res.ok ? '已送出雲端' : 'Webhook 回應異常';
-          } catch {
-            status = 'Webhook 連線失敗';
-          }
-        }
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem(STORAGE_FB_KEY) || '[]'); } catch {}
-        list.unshift({ ...payload, status });
-        localStorage.setItem(STORAGE_FB_KEY, JSON.stringify(list.slice(0, 30)));
-        $('fb-body').value = '';
-        renderFeedbackHistory();
-        showToast(status);
-      });
-
-      $('fb-mailto-btn').addEventListener('click', () => {
-        const to = encodeURIComponent($('fb-to').value.trim() || 'feedback@example.com');
-        const subject = encodeURIComponent(`[雙幣帳本意見] ${$('fb-type').value}`);
-        const body = encodeURIComponent(`回覆信箱：${$('fb-reply').value.trim()}\n\n${$('fb-body').value.trim()}`);
-        window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
-      });
-
-      $('fb-clear-btn').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_FB_KEY);
-        renderFeedbackHistory();
-      });
-
-      // 複製對帳摘要
-      $('copy-summary-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        const isShared = activeScope === 'shared' && Boolean(activeRoomCode);
-        const records = isShared ? readSharedRecords(activeRoomCode) : (acc.personalRecords || []);
-        const ym = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
-        const monthRecords = records.filter((r) => (r.date || '').startsWith(ym));
-        const exp = monthRecords.filter((r) => r.type === 'expense').reduce((s, r) => s + toTWD(r), 0);
-        const inc = monthRecords.filter((r) => r.type === 'income').reduce((s, r) => s + toTWD(r), 0);
-        const summary = [
-          `【${isShared ? `${acc.name} 的共用帳本（${activeRoomCode}）` : `${acc.name} 的帳本`}】${ym}`,
-          `• 支出（折合 TWD）：$${Math.round(exp).toLocaleString()}`,
-          `• 收入（折合 TWD）：$${Math.round(inc).toLocaleString()}`,
-          `• 匯率快照（JPY→TWD）：${jpyRate.toFixed(4)}`,
-          `• 筆數：${monthRecords.length} 筆`
-        ].join('\n');
-
-        const ta = document.createElement('textarea');
-        ta.value = summary;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('已複製對帳摘要');
-        } catch {
-          showToast('複製失敗，請手動選取');
-        }
-        ta.remove();
-      });
-
-      // 匯出 JSON 備份
-      $('export-json-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        const isShared = activeScope === 'shared' && Boolean(activeRoomCode);
-        const payload = {
-          exportedAt: new Date().toISOString(),
-          scope: isShared ? 'shared' : 'personal',
-          roomCode: isShared ? activeRoomCode : null,
-          account: acc.email,
-          records: isShared ? readSharedRecords(activeRoomCode) : (acc.personalRecords || [])
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ledger-${isShared ? activeRoomCode : 'personal'}-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('已匯出 JSON 備份');
-      });
-
-      // 匯入 JSON 備份（依 id 合併去重）
-      $('import-json-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        const acc = getCurrentAccount();
-        if (!file || !acc) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
-            if (!incoming) throw new Error('format');
-            const isShared = activeScope === 'shared' && Boolean(activeRoomCode);
-            const current = isShared ? readSharedRecords(activeRoomCode) : (acc.personalRecords || []);
-            const map = new Map(current.map((r) => [r.id || `${r.date}_${r.amount}_${r.note}`, r]));
-            incoming.forEach((r) => {
-              const key = r.id || `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-              map.set(key, { ...r, id: key });
-            });
-            const merged = Array.from(map.values());
-            if (isShared) {
-              writeSharedRecords(activeRoomCode, merged);
-            } else {
-              acc.personalRecords = merged;
-              saveCurrentAccount(acc);
-            }
-            renderAll();
-            showToast(`已合併匯入（共 ${merged.length} 筆）`);
-          } catch {
-            showToast('匯入失敗：JSON 格式不正確');
-          } finally {
-            e.target.value = '';
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      setInterval(pullCL3, 15000);
+      isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === '1';
+      syncAdminUI();
       fetchDailyJpyRate(false);
-      isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === ADMIN_CREDENTIALS.email.toLowerCase();
-      updateAdminBadge();
-
       const savedSession = localStorage.getItem(STORAGE_SESSION_KEY);
-      if (savedSession && readAccounts()[savedSession]) {
-        enterApp(savedSession);
-      }
+      if (savedSession && readAccounts()[savedSession]) enterApp(savedSession);
     })();
   </script>
 </body>
