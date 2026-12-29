@@ -296,7 +296,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-lg font-bold text-slate-900">🛠️ 意見信後台</h3>
-          <p class="text-xs text-slate-500">集中檢視所有使用者送出的意見與建議，支援已讀／已回覆同步與 JSON 匯出。</p>
+          <p id="admin-sync-status" class="text-xs text-slate-500">集中檢視所有使用者送出的意見與建議，支援已讀／已回覆同步與 JSON 匯出。</p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="admin-refresh-btn" class="px-3 py-1.5 rounded-lg bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100">重新整理</button>
@@ -330,6 +330,7 @@
       const ADMIN_CREDENTIALS = { email: 'admin@ledger.local', password: 'Admin#2026' };
       const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxD_ofeTGJHhC-GMZ6a0bV5JB2DMIvY4WVX9eqZkZu2phBIORCOK4ZQZoy8GesqGMgVyA/exec';
       const ADMIN_API_TOKEN = 'Admin#2026';
+      const ADMIN_POLL_MS = 20000;
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dual_ledger_sync_v1') : null;
       let authMode = 'login';
       let currentEmail = null;
@@ -341,6 +342,8 @@
       let jpyRate = 0.22;
       let selectedSuggestionTag = '新增功能';
       let pieMode = 'all';
+      let adminPollTimer = null;
+      let isFetchingInbox = false;
       const $ = (id) => document.getElementById(id);
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -430,8 +433,7 @@
         const isReg = authMode === 'register';
         $('tab-login').className = !isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
         $('tab-register').className = isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
-        $('register-name-wrap').classList.toggle('hidden', !isReg);
-        $('auth-submit-btn').textContent = isReg ? '建立帳號並進入帳本' : '登入並載入帳本';
+        $('register-name-wrap').classList.toggle('hidden', !isReg);$('auth-submit-btn').textContent = isReg ? '建立帳號並進入帳本' : '登入並載入帳本';
         setAuthError('');
       }
       function enterApp(email) {
@@ -442,16 +444,14 @@
         activeScope = 'personal';
         activeRoomCode = acc.linkedRooms?.[0] || '';
         localStorage.setItem(STORAGE_SESSION_KEY, key);
-        if ($('tx-date') && !$('tx-date').value) $('tx-date').value = new Date().toISOString().slice(0, 10);
-        if ($('tx-payer')) $('tx-payer').value = acc.name || key.split('@')[0];
+        if ($('tx-date') && !$('tx-date').value)$('tx-date').value = new Date().toISOString().slice(0, 10);
+        if ($('tx-payer'))$('tx-payer').value = acc.name || key.split('@')[0];
         setAuthError('');
-        $('auth-screen').classList.add('hidden');
-        $('app-screen').classList.remove('hidden');
+        $('auth-screen').classList.add('hidden');$('app-screen').classList.remove('hidden');
         renderAll();
       }
       $('tab-login')?.addEventListener('click', () => switchAuthMode('login'));
-      $('tab-register')?.addEventListener('click', () => switchAuthMode('register'));
-      $('auth-form')?.addEventListener('submit', (e) => {
+      $('tab-register')?.addEventListener('click', () => switchAuthMode('register'));$('auth-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const email = ($('auth-email')?.value || '').trim().toLowerCase();
         const password = $('auth-password')?.value || '';
@@ -558,8 +558,7 @@
         $('mode-badge').textContent = acc.mode === 'studio' ? '工作室／選品團模式' : '個人／旅伴模式';
         $('ledger-title').textContent = isShared ? `共用帳本 (${activeRoomCode})` : `${acc.name} 的帳本`;
         $('ledger-subtitle').textContent = isShared ? '多人共用對帳模式' : '個人記帳模式';
-        $('stat-rate').textContent = Number(jpyRate).toFixed(3);
-        $('month-label').textContent = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+        $('stat-rate').textContent = Number(jpyRate).toFixed(3);$('month-label').textContent = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         const records = getActiveRecords();
         const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         const monthRecords = records.filter((r) => String(r.date || '').startsWith(monthPrefix));
@@ -617,287 +616,4 @@
         const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
         const tx = {
           id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
-          type: $('tx-type').value,
-          currency,
-          amount,
-          rateSnapshot: currency === 'JPY' ? normalizeJpyRate(jpyRate) : 1,
-          date: $('tx-date').value || new Date().toISOString().slice(0, 10),
-          category,
-          payer: $('tx-payer').value.trim() || acc.name,
-          split: $('tx-split').checked,
-          note: $('tx-note').value.trim()
-        };
-        saveActiveRecords([...getActiveRecords(), tx]);
-        $('tx-amount').value = '';
-        $('tx-note').value = '';
-        $('tx-custom-category').value = '';
-        $('tx-custom-category').classList.add('hidden');
-        $('tx-category').value = '餐飲';
-        renderAll();
-        showToast('已儲存明細');
-      });
-      $('tx-list')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-del-id]');
-        if (!btn) return;
-        saveActiveRecords(getActiveRecords().filter((r) => r.id !== btn.getAttribute('data-del-id')));
-        renderAll();
-        showToast('已刪除明細');
-      });
-      $('pie-mode-select')?.addEventListener('change', (e) => { pieMode = e.target.value; renderAll(); });
-      $('prev-month-btn')?.addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
-      $('next-month-btn')?.addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
-      $('refresh-rate-btn')?.addEventListener('click', () => fetchDailyJpyRate(true));
-      $('scope-personal-btn')?.addEventListener('click', () => { activeScope = 'personal'; renderAll(); });
-      $('scope-shared-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        activeRoomCode = activeRoomCode || acc?.linkedRooms?.[0] || '';
-        if (!activeRoomCode) { $('link-modal').classList.remove('hidden'); return showToast('請先連結對方的連結碼建立共用帳本'); }
-        activeScope = 'shared';
-        renderAll();
-      });
-      $('switch-mode-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        acc.mode = acc.mode === 'studio' ? 'personal' : 'studio';
-        saveCurrentAccount(acc);
-        renderAll();
-      });
-      $('logout-btn')?.addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_SESSION_KEY);
-        currentEmail = null;
-        $('app-screen').classList.add('hidden');
-        $('auth-screen').classList.remove('hidden');
-      });
-      $('open-link-modal-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        $('my-link-code').value = acc.linkCode;
-        $('cl3-endpoint-input').value = localStorage.getItem(STORAGE_CL3_KEY) || '';
-        $('linked-rooms-list').innerHTML = (acc.linkedRooms || []).map((c) => `<div class="px-3 py-1.5 rounded-lg bg-slate-50 font-mono text-xs">${esc(c)}</div>`).join('') || '<div class="text-xs text-slate-400">尚未加入共用帳本</div>';
-        $('link-modal').classList.remove('hidden');
-      });
-      $('close-link-modal-btn')?.addEventListener('click', () => $('link-modal').classList.add('hidden'));
-      $('copy-link-code-btn')?.addEventListener('click', () => { navigator.clipboard?.writeText($('my-link-code').value); showToast('已複製連結碼'); });
-      $('connect-peer-btn')?.addEventListener('click', () => {
-        const code = ($('peer-link-code').value || '').trim().toUpperCase();
-        const acc = getCurrentAccount();
-        if (!code || !acc) return;
-        acc.linkedRooms = Array.from(new Set([...(acc.linkedRooms || []), code]));
-        saveCurrentAccount(acc);
-        activeRoomCode = code;
-        activeScope = 'shared';
-        $('link-modal').classList.add('hidden');
-        renderAll();
-        showToast(`已連結共用帳本 ${code}`);
-      });
-      $('save-cl3-btn')?.addEventListener('click', () => {
-        localStorage.setItem(STORAGE_CL3_KEY, ($('cl3-endpoint-input').value || '').trim());
-        showToast('已儲存同步端點');
-      });
-      function hasCloudFeedbackApi() {
-        return Boolean(FEEDBACK_API_URL && !FEEDBACK_API_URL.includes('你的部署ID'));
-      }
-      function readAdminInbox() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]');
-          return Array.isArray(raw) ? raw.map(normalizeFeedbackRow) : [];
-        } catch { return []; }
-      }
-      function writeAdminInbox(list) {
-        const normalized = (Array.isArray(list) ? list : []).map(normalizeFeedbackRow);
-        localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(normalized));
-        syncAdminUI();
-      }
-      function pushFeedbackToAdmin(item) {
-        const list = readAdminInbox();
-        const record = normalizeFeedbackRow({
-          id: item.id || (String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6)),
-          status: 'unread',
-          createdAt: item.createdAt || new Date().toISOString(),
-          ...item
-        });
-        list.unshift(record);
-        writeAdminInbox(list);
-        return record;
-      }
-      async function submitFeedbackCloud(item) {
-        const record = pushFeedbackToAdmin(item);
-        if (!hasCloudFeedbackApi()) return record;
-        try {
-          await fetch(FEEDBACK_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(record)
-          });
-        } catch {}
-        return record;
-      }
-      async function fetchCloudInbox() {
-        if (!hasCloudFeedbackApi() || !isAdminAuthenticated) return;
-        try {
-          const url = `${FEEDBACK_API_URL}?token=${encodeURIComponent(ADMIN_API_TOKEN)}`;
-          const res = await fetch(url);
-          if (!res.ok) return;
-          const remote = await res.json();
-          if (!Array.isArray(remote)) return;
-          const local = readAdminInbox();
-          const map = new Map();
-          for (const x of [...remote, ...local].map(normalizeFeedbackRow)) {
-            const key = String(x.id || `${x.createdAt || ''}::${x.body || ''}`);
-            if (!map.has(key)) {
-              map.set(key, x);
-            }
-          }
-          const merged = [...map.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-          writeAdminInbox(merged);
-        } catch {}
-      }
-      async function updateFeedbackStatusCloud(id, status) {
-        const validStatus = ['unread', 'read', 'replied'];
-        const nextStatus = validStatus.includes(status) ? status : 'read';
-        const next = readAdminInbox().map((x) => String(x.id) === String(id) ? normalizeFeedbackRow({ ...x, status: nextStatus }) : x);
-        writeAdminInbox(next);
-        if (!hasCloudFeedbackApi() || !isAdminAuthenticated) return;
-        try {
-          await fetch(FEEDBACK_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'update_status', token: ADMIN_API_TOKEN, id, status: nextStatus })
-          });
-        } catch {}
-      }
-      function syncAdminUI() {
-        const unread = readAdminInbox().filter((x) => x.status === 'unread').length;
-        $('admin-unread-badge').textContent = String(unread);
-        $('open-admin-inbox-btn').classList.toggle('hidden', !isAdminAuthenticated);
-        $('admin-logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
-      }
-      $('suggestion-tags')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.sug-tag');
-        if (!btn) return;
-        selectedSuggestionTag = btn.dataset.tag || '新增功能';
-        document.querySelectorAll('.sug-tag').forEach((el) => {
-          el.className = el === btn ? 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900' : 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
-        });
-      });
-      $('quick-suggestion-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const body = $('sug-text').value.trim();
-        if (!body) return;
-        await submitFeedbackCloud({ source: '快捷建議', type: selectedSuggestionTag, replyEmail: $('sug-contact').value.trim(), body });
-        $('sug-text').value = '';
-        $('sug-status').textContent = hasCloudFeedbackApi() ? '已同步到雲端與開發者意見後台！' : '已存本機（尚未設定 FEEDBACK_API_URL）。';
-        showToast('建議已送出');
-      });
-      $('open-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
-      $('open-feedback-from-card-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
-      $('close-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.add('hidden'));
-      $('feedback-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const body = $('fb-body').value.trim();
-        if (!body) return;
-        await submitFeedbackCloud({ source: '意見信', type: $('fb-type').value, replyEmail: $('fb-reply').value.trim(), body });
-        $('fb-body').value = '';
-        $('feedback-modal').classList.add('hidden');
-        showToast('意見信已送出至後台');
-      });
-      $('open-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.remove('hidden'));
-      $('close-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
-      $('admin-login-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = $('admin-login-email').value.trim().toLowerCase();
-        const pass = $('admin-login-password').value;
-        if (email === ADMIN_CREDENTIALS.email.toLowerCase() && pass === ADMIN_CREDENTIALS.password) {
-          isAdminAuthenticated = true;
-          sessionStorage.setItem(STORAGE_ADMIN_SESSION_KEY, '1');
-          $('admin-login-error').classList.add('hidden');
-          $('admin-login-modal').classList.add('hidden');
-          if (!currentEmail) { ensureAccountRecord(DEVELOPER_EMAIL, '開發者', pass); enterApp(DEVELOPER_EMAIL); }
-          syncAdminUI();
-          await fetchCloudInbox();
-          renderAdminInbox();
-          $('admin-inbox-modal').classList.remove('hidden');
-          showToast('已登入開發者意見後台');
-        } else {
-          $('admin-login-error').textContent = '管理員帳號或密碼錯誤';
-          $('admin-login-error').classList.remove('hidden');
-        }
-      });
-      function renderAdminInbox() {
-        const status = $('admin-filter-status').value;
-        const q = ($('admin-search-input').value || '').trim().toLowerCase();
-        const rows = readAdminInbox().filter((x) => {
-          if (status !== 'all' && x.status !== status) return false;
-          if (!q) return true;
-          return [x.type, x.replyEmail, x.body, x.source].some((v) => String(v || '').toLowerCase().includes(q));
-        });
-        $('admin-inbox-list').innerHTML = rows.length ? rows.map((x) => `
-          <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-slate-900">[${esc(x.source)}] ${esc(x.type)}・<span class="text-indigo-600">${esc(x.status)}</span></span>
-              <span class="text-slate-400">${esc(new Date(x.createdAt).toLocaleString())}</span>
-            </div>
-            <div class="text-sm text-slate-800 whitespace-pre-wrap">${esc(x.body)}</div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="text-slate-500">回覆信箱：${esc(x.replyEmail || '未填寫')}</span>
-              <div class="flex gap-1.5">
-                <button type="button" data-fb-status="read" data-fb-id="${esc(x.id)}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200">已讀</button>
-                <button type="button" data-fb-status="replied" data-fb-id="${esc(x.id)}" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">已回覆</button>
-              </div>
-            </div>
-          </div>
-        `).join('') : '<div class="text-sm text-slate-400 text-center py-8">目前沒有符合條件的意見紀錄</div>';
-      }
-      $('open-admin-inbox-btn')?.addEventListener('click', async () => {
-        if (!isAdminAuthenticated) return;
-        await fetchCloudInbox();
-        renderAdminInbox();
-        $('admin-inbox-modal').classList.remove('hidden');
-      });
-      $('admin-refresh-btn')?.addEventListener('click', async () => {
-        await fetchCloudInbox();
-        renderAdminInbox();
-        showToast('已同步雲端意見');
-      });
-      $('close-admin-inbox-btn')?.addEventListener('click', () => $('admin-inbox-modal').classList.add('hidden'));
-      $('admin-logout-btn')?.addEventListener('click', () => {
-        isAdminAuthenticated = false;
-        sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY);
-        $('admin-inbox-modal').classList.add('hidden');
-        syncAdminUI();
-        showToast('已退出意見後台');
-      });
-      $('admin-filter-status')?.addEventListener('change', renderAdminInbox);
-      $('admin-search-input')?.addEventListener('input', renderAdminInbox);
-      $('admin-inbox-list')?.addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-fb-status]');
-        if (!btn) return;
-        await updateFeedbackStatusCloud(btn.getAttribute('data-fb-id'), btn.getAttribute('data-fb-status'));
-        renderAdminInbox();
-        showToast('狀態已更新');
-      });
-      $('admin-export-btn')?.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(readAdminInbox(), null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `feedback-inbox-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-      $('admin-clear-btn')?.addEventListener('click', () => {
-        writeAdminInbox([]);
-        renderAdminInbox();
-        showToast('已清空本機快取');
-      });
-      isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === '1';
-      syncAdminUI();
-      fetchDailyJpyRate(false);
-      const savedSession = localStorage.getItem(STORAGE_SESSION_KEY);
-      if (savedSession && readAccounts()[savedSession]) enterApp(savedSession);
-    })();
-  </script>
-</body>
-</html>
+          type: $('tx-type').value
