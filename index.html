@@ -3,1372 +3,465 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>選擇你的使用模式並登入 | 雙幣跨境採買與對帳 Freemium</title>
-  <!-- 嘗試載入 Tailwind CSS，同時下方提供完整內建穩定 CSS 與 Fallback 樣式，避免 CDN 失敗導致全白 -->
+  <title>雙幣跨境採買與對帳 Freemium 平台</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    if (window.tailwind) {
-      window.tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', 'Noto Sans TC', 'system-ui', '-apple-system', 'sans-serif'],
-            },
-          },
-        },
-      };
-    }
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* 內建穩定 CSS 與 Fallback 樣式：確保離線、CDN 被擋或深淺色切換時仍保有完整版面 */
     :root {
       --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --emerald: #059669;
-      --rose: #e11d48;
-      --amber: #d97706;
+      --accent: #4f46e5;
     }
-    html.dark {
-      --bg: #020617;
-      --surface: #0f172a;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: "Inter", "Noto Sans TC", sans-serif;
       background: var(--bg);
       color: var(--text);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-    .hidden { display: none !important; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .app-container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s ease;
-      background: var(--surface);
-      color: var(--text);
-    }
-    .btn:hover { filter: brightness(0.97); }
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline { border-color: var(--border); background: var(--surface); color: var(--text); }
-    .btn-emerald { background: var(--emerald); color: #ffffff; }
-    .btn-rose-soft { background: rgba(225, 29, 72, 0.12); color: var(--rose); }
-    .input, .select {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 9px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(79, 70, 229, 0.12);
-      color: var(--primary);
-    }
-    .mode-card {
-      text-align: left;
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      background: var(--surface);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      width: 100%;
     }
     .mode-card.active {
-      border-color: var(--primary);
+      border-color: #4f46e5;
       background: rgba(79, 70, 229, 0.06);
-      box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.35);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16);
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .grid-main { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: start; }
-    @media (max-width: 1024px) {
-      .grid-main { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
-    }
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-    .calendar-day {
-      min-height: 66px;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      cursor: pointer;
-      text-align: left;
-    }
-    .calendar-day.selected { border: 2px solid var(--primary); background: rgba(79, 70, 229, 0.08); }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-    }
-    .toast-box {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 80;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    .toast-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
-    .spinner {
-      width: 36px;
-      height: 36px;
-      border: 4px solid rgba(99, 102, 241, 0.2);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .pro-lock {
-      position: relative;
-      border: 1px dashed rgba(217, 119, 6, 0.6);
-      background: rgba(245, 158, 11, 0.08);
-      border-radius: 14px;
-      padding: 12px;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
-<body>
-  <!-- 全域錯誤防呆 Banner -->
-  <div id="global-error-banner" class="hidden" style="background:#fee2e2;color:#991b1b;padding:10px 16px;font-size:13px;font-weight:600;text-align:center;"></div>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg"></div>
 
-  <!-- 載入遮罩（預設最多 2.5 秒自動解除，避免卡死全白） -->
-  <div id="loading-overlay" style="position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
-    <div class="spinner"></div>
-    <p id="loading-text" style="font-size:13px;font-weight:600;color:var(--muted);margin:0;">正在初始化雙幣工作台...</p>
-  </div>
-
-  <!-- 登入 / 註冊與模式分流頁 -->
-  <div id="auth-view" class="hidden app-container" style="min-height:100vh;display:flex;align-items:center;justify-content:center;">
-    <div class="card" style="width:100%;max-width:780px;padding:28px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px;">
-        <div>
-          <span class="badge">Freemium 雙模式入口 • JPY / TWD</span>
-          <h1 style="margin:10px 0 4px;font-size:26px;font-weight:800;letter-spacing:-0.02em;">選擇你的使用模式並登入</h1>
-          <p style="margin:0;font-size:13px;color:var(--muted);">在登入前先決定工作台模式：C 端主打退稅門檻與雙人分帳，B 端主打 SKU 毛利、共用帳本與批次匯出。</p>
-        </div>
-        <button type="button" id="auth-theme-toggle" class="btn btn-outline" aria-label="切換深淺色">🌓 主題</button>
+  <!-- 登入與模式分流畫面 -->
+  <section id="auth-view" class="mx-auto flex min-h-screen max-w-4xl flex-col justify-center px-4 py-10">
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <div class="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+        Freemium 雙模式入口 • JPY / TWD
       </div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">選擇你的使用模式並登入</h1>
+      <p class="mt-1 text-sm text-slate-500">登入後即可管理私人帳本，或輸入邀請碼與朋友共用對帳。</p>
 
-      <!-- 模式強制分流卡片 -->
-      <div class="grid-2" style="margin-bottom:20px;">
-        <button type="button" id="select-mode-c" class="mode-card active" data-mode="consumer">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-size:15px;font-weight:700;">🧳 C 端：個人／旅伴版</span>
-            <span class="badge" style="background:rgba(5,150,105,0.14);color:#059669;">免費吸流</span>
+      <div class="my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <button type="button" id="select-mode-c" data-mode="consumer" class="mode-card active rounded-2xl border border-slate-200 p-4 text-left transition">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="text-base font-bold">🧳 個人／旅伴版</span>
+            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">免費吸流</span>
           </div>
-          <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.5;">
+          <p class="text-xs leading-relaxed text-slate-500">
             ¥5,000 退稅門檻試算、刷卡手續費、雙人代墊分帳、月曆回看與一鍵複製對帳摘要。
           </p>
         </button>
 
-        <button type="button" id="select-mode-b" class="mode-card" data-mode="business">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-size:15px;font-weight:700;">🏢 B 端：工作室／選品／團務版</span>
-            <span class="badge" style="background:rgba(217,119,6,0.16);color:#b45309;">Pro 進階</span>
+        <button type="button" id="select-mode-b" data-mode="business" class="mode-card rounded-2xl border border-slate-200 p-4 text-left transition">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="text-base font-bold">🏢 工作室／賣家版</span>
+            <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Pro 進階</span>
           </div>
-          <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.5;">
+          <p class="text-xs leading-relaxed text-slate-500">
             SKU 售價與毛利試算、匯率快照比對、共用帳本邀請碼、批次對帳與 CSV/JSON 匯出。
           </p>
         </button>
       </div>
 
-      <!-- 登入 / 註冊切換 -->
-      <div class="grid-2" style="background:var(--surface-2);padding:4px;border-radius:12px;margin-bottom:16px;">
-        <button type="button" id="tab-login" class="btn btn-primary" style="border-radius:9px;">登入帳號</button>
-        <button type="button" id="tab-register" class="btn" style="border-radius:9px;background:transparent;">註冊新帳號</button>
+      <div class="mb-4 flex gap-2">
+        <button type="button" id="tab-login" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white">登入</button>
+        <button type="button" id="tab-register" class="rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700">註冊新帳號</button>
       </div>
 
-      <form id="auth-form" style="display:flex;flex-direction:column;gap:12px;">
+      <form id="auth-form" class="space-y-3">
         <div id="auth-name-wrap" class="hidden">
-          <label for="auth-name" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">顯示名稱</label>
-          <input type="text" id="auth-name" class="input" placeholder="例如：小明、東京選品室" />
+          <label class="mb-1 block text-xs font-medium text-slate-600">顯示名稱</label>
+          <input id="auth-name" type="text" placeholder="例如：小宇 / Yuki" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
         </div>
-        <div class="grid-2">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label for="auth-email" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">Email 信箱</label>
-            <input type="email" id="auth-email" class="input" required placeholder="name@example.com" />
+            <label class="mb-1 block text-xs font-medium text-slate-600">Email</label>
+            <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label for="auth-password" style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">密碼（至少 6 碼）</label>
-            <input type="password" id="auth-password" class="input" required minlength="6" placeholder="••••••••" />
+            <label class="mb-1 block text-xs font-medium text-slate-600">密碼</label>
+            <input id="auth-password" type="password" required minlength="6" placeholder="至少 6 碼" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
         </div>
-        <p id="auth-error" class="hidden" style="margin:0;padding:10px 12px;border-radius:10px;background:rgba(225,29,72,0.12);color:#e11d48;font-size:12px;font-weight:600;"></p>
-        <div class="grid-2" style="margin-top:4px;">
-          <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="padding:11px;">以所選模式登入</button>
-          <button type="button" id="demo-enter-btn" class="btn btn-emerald" style="padding:11px;">⚡ 免帳密 Demo 快速體驗</button>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button id="auth-submit-btn" type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+            以「個人／旅伴版」登入
+          </button>
+          <button id="demo-enter-btn" type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            免帳密 Demo 快速體驗
+          </button>
         </div>
       </form>
-
-      <p style="margin:14px 0 0;font-size:11px;color:var(--muted);text-align:center;">
-        雲端模式會依模式寫入獨立設定；Demo 模式可直接於本機／預覽環境完整操作所有功能，不會中斷畫面。
-      </p>
     </div>
-  </div>
+  </section>
 
   <!-- 主工作台 -->
-  <div id="app-view" class="hidden app-container">
-    <!-- 頁首 -->
-    <header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px;">
+  <main id="app-view" class="mx-auto hidden max-w-6xl px-4 py-6">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">
-          <span id="current-mode-badge" class="badge">C 端：個人／旅伴版</span>
-          <span id="current-plan-badge" class="badge" style="background:rgba(100,116,139,0.16);color:var(--muted);">Free 免費版</span>
-          <span id="current-user-pill" class="badge" style="background:var(--surface-2);color:var(--text);">訪客</span>
+        <div class="mb-1 flex flex-wrap items-center gap-2">
+          <span id="current-mode-badge" class="rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700">個人／旅伴版</span>
+          <span id="current-plan-badge" class="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-semibold text-slate-700">Free 免費版</span>
+          <span id="current-user-pill" class="text-xs text-slate-500">使用者</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-          <h1 id="current-ledger-title" style="margin:0;font-size:26px;font-weight:800;">我的雙幣帳本</h1>
-          <button type="button" id="switch-mode-btn" class="btn btn-outline">切換模式 (C/B)</button>
-          <button type="button" id="open-plan-modal-btn" class="btn btn-primary">💎 Pro 訂閱方案</button>
-          <button type="button" id="open-ledger-modal-btn" class="btn btn-outline">帳本 / 邀請碼</button>
-        </div>
-        <p id="current-ledger-members" style="margin:6px 0 0;font-size:12px;color:var(--muted);">成員：載入中...</p>
+        <h1 class="text-2xl font-extrabold text-slate-900">我的雙幣帳本</h1>
+        <p id="current-ledger-members" class="text-xs text-slate-500">成員：尚未載入</p>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-        <div class="btn btn-outline" style="padding:6px 10px;">
-          <span style="color:var(--muted);">1 JPY =</span>
-          <input type="number" id="default-rate-input" step="0.0001" min="0.01" max="10" class="input tabular-nums" style="width:74px;padding:4px 6px;text-align:center;" />
-          <span style="color:var(--muted);">TWD</span>
-        </div>
-        <button type="button" id="copy-summary-btn" class="btn btn-primary">複製摘要</button>
-        <button type="button" id="export-csv-btn" class="btn btn-outline">匯出 CSV</button>
-        <button type="button" id="export-json-btn" class="btn btn-outline">匯出 JSON</button>
-        <button type="button" id="theme-toggle" class="btn btn-outline" aria-label="切換深淺色">🌓</button>
-        <button type="button" id="logout-btn" class="btn btn-rose-soft">登出</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="switch-mode-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">切換版本</button>
+        <button type="button" id="toggle-plan-btn" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">💎 切換 Pro 體驗</button>
+        <button type="button" id="load-sample-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">載入範例帳本</button>
+        <button type="button" id="clear-sample-btn" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">清空範例資料</button>
+        <button type="button" id="export-csv-btn" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">匯出 CSV</button>
+        <button type="button" id="logout-btn" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">登出</button>
       </div>
     </header>
 
-    <!-- 頂部 KPI 卡片 -->
-    <section class="grid-4" style="margin-bottom:20px;">
-      <div class="card">
-        <div style="font-size:12px;color:var(--muted);">當月總支出 (TWD)</div>
-        <div id="month-expense" class="tabular-nums" style="font-size:24px;font-weight:800;color:var(--rose);margin-top:4px;">$0</div>
-        <div id="month-expense-jpy" class="tabular-nums" style="font-size:11px;color:var(--muted);margin-top:2px;">含 ¥0</div>
+    <!-- 總覽卡片 -->
+    <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs text-slate-500">當月總支出 (TWD)</p>
+        <p id="stat-expense" class="mt-1 text-2xl font-extrabold text-rose-600 tabular-nums">$0</p>
       </div>
-      <div class="card">
-        <div style="font-size:12px;color:var(--muted);">當月總收入 (TWD)</div>
-        <div id="month-income" class="tabular-nums" style="font-size:24px;font-weight:800;color:var(--emerald);margin-top:4px;">$0</div>
-        <div id="month-income-jpy" class="tabular-nums" style="font-size:11px;color:var(--muted);margin-top:2px;">含 ¥0</div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs text-slate-500">當月總收入 (TWD)</p>
+        <p id="stat-income" class="mt-1 text-2xl font-extrabold text-emerald-600 tabular-nums">$0</p>
       </div>
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:12px;color:var(--muted);">當月結餘</span>
-          <span id="month-label-badge" class="badge" style="font-size:10px;padding:2px 8px;">2026/12</span>
-        </div>
-        <div id="month-balance" class="tabular-nums" style="font-size:24px;font-weight:800;margin-top:4px;">$0</div>
-        <div id="month-count-label" style="font-size:11px;color:var(--muted);margin-top:2px;">本月共 0 筆</div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs text-slate-500">當月結餘</p>
+        <p id="stat-balance" class="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">$0</p>
       </div>
-      <div class="card" id="kpi-fourth-card">
-        <div id="kpi-fourth-label" style="font-size:12px;color:var(--muted);">未結清代墊總額</div>
-        <div id="kpi-fourth-value" class="tabular-nums" style="font-size:24px;font-weight:800;color:var(--amber);margin-top:4px;">$0</div>
-        <div id="kpi-fourth-sub" style="font-size:11px;color:var(--muted);margin-top:2px;">目前無未結清帳款</div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs text-slate-500">紀錄筆數</p>
+        <p id="stat-count" class="mt-1 text-2xl font-extrabold text-indigo-600 tabular-nums">0 筆</p>
       </div>
     </section>
 
-    <!-- 模式專屬試算條：C 端顯示 ¥5,000 退稅門檻與刷卡費；B 端顯示 SKU 毛利試算 -->
-    <section id="consumer-tax-panel" class="card" style="margin-bottom:20px;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+    <!-- 模式專屬面板 -->
+    <section id="consumer-tax-panel" class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 style="margin:0;font-size:15px;font-weight:700;">🧳 C 端：¥5,000 退稅門檻與雙人分帳試算</h2>
-          <p id="tax-status-text" style="margin:4px 0 0;font-size:12px;color:var(--muted);">本月日幣支出 ¥0，距退稅門檻還差 ¥5,000。</p>
+          <h2 class="text-base font-bold text-slate-900">🧳 個人／旅伴：¥5,000 退稅門檻與刷卡費試算</h2>
+          <p id="tax-status-text" class="mt-0.5 text-xs text-slate-500">本月日幣支出 ¥0，距退稅門檻還差 ¥5,000。</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;">
-          <label style="display:flex;align-items:center;gap:4px;">
+        <div class="flex items-center gap-3 text-xs">
+          <label class="flex items-center gap-1.5 font-medium text-slate-600">
             刷卡手續費 %
-            <input type="number" id="card-fee-input" value="1.5" step="0.1" min="0" max="10" class="input tabular-nums" style="width:68px;padding:5px 8px;" />
+            <input id="card-fee-input" type="number" step="0.1" min="0" max="10" value="1.5" class="w-20 rounded-lg border border-slate-200 px-2 py-1.5 tabular-nums" />
           </label>
-          <span id="tax-refund-estimate" class="badge" style="background:rgba(5,150,105,0.14);color:#059669;">預估退稅：¥0</span>
+          <span id="tax-refund-estimate" class="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">預估退稅：¥0</span>
         </div>
       </div>
     </section>
 
-    <section id="business-margin-panel" class="card hidden" style="margin-bottom:20px;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+    <section id="business-margin-panel" class="mb-6 hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 style="margin:0;font-size:15px;font-weight:700;">🏢 B 端：SKU 到手成本與毛利試算（Pro 進階）</h2>
-          <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">以目前帳本支出作為採買成本基準，試算售價與毛利率。</p>
+          <h2 class="text-base font-bold text-slate-900">🏢 工作室／賣家：SKU 到手成本與毛利試算</h2>
+          <p class="text-xs text-slate-500">以目前帳本支出作為採買成本基準，試算售價與毛利率。</p>
         </div>
-        <button type="button" id="unlock-margin-btn" class="btn btn-primary">解鎖 Pro 批次報表</button>
+        <span id="margin-lock-tag" class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Free 版：僅顯示預覽</span>
       </div>
-      <div id="margin-locked-box" class="pro-lock">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <span style="font-size:12px;font-weight:600;color:#b45309;">🔒 免費版僅顯示估算毛利；升級 Pro 可解鎖歷史匯率快照比對與批次對帳。</span>
-          <button type="button" id="open-plan-inline-btn" class="btn btn-outline" style="padding:5px 10px;font-size:12px;">查看方案</button>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <label class="text-xs font-medium text-slate-600">
+          預估售價合計 (TWD)
+          <input id="sku-price-input" type="number" min="0" value="12000" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
+        </label>
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="text-xs text-slate-500">預估毛利</p>
+          <p id="sku-profit-output" class="mt-1 text-lg font-extrabold text-emerald-600 tabular-nums">$0</p>
         </div>
-      </div>
-      <div class="grid-4" style="margin-top:12px;">
-        <div>
-          <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px;">SKU 數量</label>
-          <input type="number" id="sku-qty-input" value="10" min="1" class="input tabular-nums" />
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px;">單件預估售價 (TWD)</label>
-          <input type="number" id="sku-price-input" value="890" min="0" class="input tabular-nums" />
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px;">預估營收</label>
-          <div id="sku-revenue" class="tabular-nums" style="font-size:18px;font-weight:700;padding-top:6px;">$0</div>
-        </div>
-        <div>
-          <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px;">預估毛利 / 毛利率</label>
-          <div id="sku-profit" class="tabular-nums" style="font-size:18px;font-weight:700;color:var(--emerald);padding-top:6px;">$0 (0%)</div>
+        <div class="rounded-xl bg-slate-50 p-3">
+          <p class="text-xs text-slate-500">毛利率</p>
+          <p id="sku-rate-output" class="mt-1 text-lg font-extrabold text-indigo-600 tabular-nums">0%</p>
         </div>
       </div>
     </section>
 
-    <!-- 主內容區 -->
-    <div class="grid-main">
-      <!-- 左側：月曆與 SVG 圖表 -->
-      <div style="display:flex;flex-direction:column;gap:20px;">
-        <section class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" id="prev-month-btn" class="btn btn-outline">‹</button>
-              <h2 id="calendar-title" class="tabular-nums" style="margin:0;font-size:17px;font-weight:700;min-width:120px;text-align:center;">2026 年 12 月</h2>
-              <button type="button" id="next-month-btn" class="btn btn-outline">›</button>
-            </div>
-            <button type="button" id="today-btn" class="btn btn-outline">回到今天</button>
+    <!-- 新增明細與列表 -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+        <h2 class="mb-4 text-base font-bold text-slate-900">新增一筆紀錄</h2>
+        <form id="tx-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-medium text-slate-600">
+              類型
+              <select id="tx-type" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <option value="expense">支出</option>
+                <option value="income">收入</option>
+              </select>
+            </label>
+            <label class="text-xs font-medium text-slate-600">
+              幣別
+              <select id="tx-currency" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <option value="JPY">JPY 日幣</option>
+                <option value="TWD">TWD 台幣</option>
+              </select>
+            </label>
           </div>
-          <div class="calendar-grid" style="margin-bottom:6px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);">
-            <div style="color:var(--rose);">日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div style="color:var(--primary);">六</div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-medium text-slate-600">
+              金額
+              <input id="tx-amount" type="number" min="1" step="any" required placeholder="例如 3800" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
+            </label>
+            <label class="text-xs font-medium text-slate-600">
+              匯率快照 (1 JPY = ? TWD)
+              <input id="tx-rate" type="number" min="0.001" step="0.001" value="0.215" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
+            </label>
           </div>
-          <div id="calendar-grid" class="calendar-grid"></div>
-        </section>
-
-        <section class="grid-2">
-          <div class="card">
-            <h3 style="margin:0 0 12px;font-size:14px;font-weight:700;">當月支出分類占比</h3>
-            <div id="category-chart" style="display:flex;flex-direction:column;gap:10px;"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-xs font-medium text-slate-600">
+              分類
+              <input id="tx-category" type="text" value="購物" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-medium text-slate-600">
+              付款人
+              <input id="tx-payer" type="text" value="自己" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </label>
           </div>
-          <div class="card">
-            <h3 style="margin:0 0 12px;font-size:14px;font-weight:700;">當月每日支出趨勢 (SVG)</h3>
-            <div id="trend-chart" style="width:100%;height:170px;display:flex;align-items:center;justify-content:center;"></div>
-          </div>
-        </section>
-      </div>
+          <label class="block text-xs font-medium text-slate-600">
+            備註
+            <input id="tx-note" type="text" placeholder="例如：藥妝店代墊" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </label>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">儲存明細</button>
+        </form>
+      </section>
 
-      <!-- 右側：新增/編輯表單與明細 -->
-      <div style="display:flex;flex-direction:column;gap:20px;">
-        <section class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div>
-              <div id="form-mode-label" style="font-size:11px;font-weight:700;color:var(--primary);">新增紀錄</div>
-              <h2 id="selected-date-title" class="tabular-nums" style="margin:0;font-size:18px;font-weight:800;">2026-12-29</h2>
-            </div>
-            <button type="button" id="cancel-edit-btn" class="btn btn-outline hidden">取消編輯</button>
-          </div>
-
-          <form id="transaction-form" style="display:flex;flex-direction:column;gap:10px;" novalidate>
-            <div class="grid-2" style="background:var(--surface-2);padding:4px;border-radius:12px;">
-              <button type="button" id="type-expense" class="btn" style="color:var(--rose);background:var(--surface);">支出</button>
-              <button type="button" id="type-income" class="btn" style="color:var(--muted);background:transparent;">收入</button>
-            </div>
-
-            <div class="grid-2">
-              <div>
-                <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">日期</label>
-                <input type="date" id="date-input" class="input" required />
-              </div>
-              <div>
-                <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">分類</label>
-                <select id="category-input" class="select">
-                  <option value="餐飲">🍜 餐飲</option>
-                  <option value="交通">🚌 交通</option>
-                  <option value="購物">🛍️ 購物</option>
-                  <option value="娛樂">🎮 娛樂</option>
-                  <option value="代購/周邊">🎁 代購/周邊</option>
-                  <option value="日用品">🧴 日用品</option>
-                  <option value="其他">📦 其他</option>
-                </select>
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
-              <div>
-                <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">幣別</label>
-                <select id="currency-input" class="select">
-                  <option value="TWD">TWD</option>
-                  <option value="JPY">JPY ¥</option>
-                </select>
-              </div>
-              <div>
-                <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">金額</label>
-                <input type="number" id="amount-input" min="1" step="any" class="input tabular-nums" placeholder="1200" required />
-              </div>
-            </div>
-
-            <div id="rate-row" class="hidden" style="padding:8px 12px;border-radius:12px;background:rgba(79,70,229,0.08);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-              <label style="display:flex;align-items:center;gap:6px;">
-                當筆匯率
-                <input type="number" id="rate-input" step="0.0001" min="0.01" max="10" class="input tabular-nums" style="width:84px;padding:4px 8px;" />
-              </label>
-              <span id="twd-preview" class="tabular-nums" style="font-weight:700;color:var(--primary);">≈ $0 TWD</span>
-            </div>
-
-            <div>
-              <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">備註 / SKU 名稱</label>
-              <input type="text" id="note-input" maxlength="60" class="input" placeholder="例如：新宿拉麵、限定立牌代墊" />
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:12px;background:var(--surface-2);">
-              <div>
-                <label style="display:block;font-size:10px;color:var(--muted);margin-bottom:2px;">付款人</label>
-                <input type="text" id="payer-input" class="input" style="padding:6px 8px;font-size:12px;" placeholder="自己" />
-              </div>
-              <div>
-                <label style="display:block;font-size:10px;color:var(--muted);margin-bottom:2px;">分帳屬性</label>
-                <select id="split-type-input" class="select" style="padding:6px 8px;font-size:12px;">
-                  <option value="personal">個人</option>
-                  <option value="advance">代墊/待分</option>
-                </select>
-              </div>
-              <div>
-                <label style="display:block;font-size:10px;color:var(--muted);margin-bottom:2px;">狀態</label>
-                <select id="settled-input" class="select" style="padding:6px 8px;font-size:12px;">
-                  <option value="true">已結清</option>
-                  <option value="false">未結清</option>
-                </select>
-              </div>
-            </div>
-
-            <p id="form-error" class="hidden" style="margin:0;padding:8px 10px;border-radius:10px;background:rgba(225,29,72,0.12);color:#e11d48;font-size:12px;font-weight:600;"></p>
-            <button type="submit" id="submit-btn" class="btn btn-primary" style="padding:11px;">新增紀錄</button>
-          </form>
-        </section>
-
-        <section class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;font-size:14px;font-weight:700;">收支明細</h3>
-            <span id="list-count" class="badge" style="background:var(--surface-2);color:var(--muted);">0 筆</span>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--surface-2);padding:4px;border-radius:12px;margin-bottom:10px;font-size:12px;">
-            <button type="button" data-range="day" class="range-btn btn btn-primary" style="padding:6px;">當日</button>
-            <button type="button" data-range="7d" class="range-btn btn" style="padding:6px;background:transparent;">近 7 天</button>
-            <button type="button" data-range="30d" class="range-btn btn" style="padding:6px;background:transparent;">近 30 天</button>
-            <button type="button" data-range="month" class="range-btn btn" style="padding:6px;background:transparent;">本月</button>
-          </div>
-
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">
-            <input type="text" id="filter-keyword" class="input" style="grid-column:1 / -1;padding:7px 10px;font-size:12px;" placeholder="搜尋備註 / 付款人 / 建立者..." />
-            <select id="filter-category" class="select" style="padding:6px 8px;font-size:12px;">
-              <option value="all">全部分類</option>
-              <option value="餐飲">餐飲</option><option value="交通">交通</option><option value="購物">購物</option>
-              <option value="娛樂">娛樂</option><option value="代購/周邊">代購/周邊</option><option value="日用品">日用品</option><option value="其他">其他</option>
-            </select>
-            <select id="filter-type" class="select" style="padding:6px 8px;font-size:12px;">
-              <option value="all">全部收支</option><option value="expense">支出</option><option value="income">收入</option>
-            </select>
-            <select id="filter-split" class="select" style="padding:6px 8px;font-size:12px;">
-              <option value="all">全部狀態</option><option value="unsettled">未結清</option><option value="advance">代墊</option>
-            </select>
-          </div>
-
-          <ul id="daily-list" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></ul>
-          <div id="daily-empty" class="hidden" style="padding:28px 0;text-align:center;font-size:12px;color:var(--muted);">目前沒有符合條件的紀錄</div>
-        </section>
-      </div>
+      <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">帳本明細</h2>
+          <span id="list-summary" class="text-xs text-slate-500">0 筆</span>
+        </div>
+        <ul id="tx-list" class="space-y-2"></ul>
+        <p id="tx-empty" class="py-10 text-center text-sm text-slate-400">
+          目前沒有任何紀錄（新帳號預設為空白帳本；可先新增一筆或點擊「載入範例帳本」體驗）。
+        </p>
+      </section>
     </div>
-  </div>
+  </main>
 
-  <!-- 帳本與邀請碼 Modal -->
-  <div id="ledger-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 style="margin:0;font-size:18px;font-weight:800;">帳本管理與邀請碼</h3>
-        <button type="button" id="close-ledger-modal-btn" class="btn btn-outline">✕</button>
-      </div>
+  <script>
+    (function () {
+      const SAMPLE_RECORDS = [
+        { id: 'sample_1', type: 'expense', currency: 'JPY', amount: 12000, rateSnapshot: 0.215, category: '購物', payer: '範例帳號', note: '藥妝店採買（範例）', isSample: true },
+        { id: 'sample_2', type: 'expense', currency: 'JPY', amount: 4200, rateSnapshot: 0.215, category: '餐飲', payer: 'Yuki', note: '拉麵分帳（範例）', isSample: true },
+        { id: 'sample_3', type: 'income', currency: 'TWD', amount: 3000, rateSnapshot: 1, category: '代墊收回', payer: 'Yuki', note: '旅伴轉帳結清（範例）', isSample: true },
+      ];
 
-      <div id="invite-code-box" class="hidden" style="margin-bottom:16px;padding:14px;border-radius:14px;background:rgba(79,70,229,0.1);">
-        <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:6px;">目前共用帳本邀請碼</div>
-        <div style="display:flex;gap:8px;">
-          <code id="invite-code-display" class="input" style="font-family:monospace;font-weight:700;text-align:center;letter-spacing:0.15em;">------</code>
-          <button type="button" id="copy-invite-btn" class="btn btn-primary">複製</button>
-        </div>
-      </div>
+      let selectedMode = 'consumer';
+      let authMode = 'login';
+      let planTier = 'free';
+      let isDemo = false;
+      let currentUser = null;
+      let records = [];
 
-      <div style="margin-bottom:16px;">
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">我的帳本列表</div>
-        <div id="ledgers-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-      </div>
+      const $ = (id) => document.getElementById(id);
 
-      <div style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:14px;">
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">建立新帳本</div>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="new-ledger-name" class="input" placeholder="例如：2027 東京選品團" />
-          <select id="new-ledger-type" class="select" style="width:120px;">
-            <option value="shared">共用帳本</option>
-            <option value="private">私人帳本</option>
-          </select>
-          <button type="button" id="create-ledger-btn" class="btn btn-primary">建立</button>
-        </div>
-      </div>
-
-      <div style="border-top:1px solid var(--border);padding-top:14px;">
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">用邀請碼加入共用帳本</div>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="join-code-input" class="input" style="font-family:monospace;text-transform:uppercase;" placeholder="輸入 6 碼邀請碼" />
-          <button type="button" id="join-ledger-btn" class="btn btn-emerald">加入</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Pro 訂閱方案模擬 Modal -->
-  <div id="plan-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 style="margin:0;font-size:18px;font-weight:800;">Freemium 方案切換（模擬體驗）</h3>
-        <button type="button" id="close-plan-modal-btn" class="btn btn-outline">✕</button>
-      </div>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">此為前端 Proof-of-Concept 方案模擬，不扣款，方便測試 Free 與 Pro 權限差異。</p>
-      <div class="grid-2" style="margin-bottom:16px;">
-        <div class="card" style="padding:16px;">
-          <div style="font-size:15px;font-weight:700;">Free 免費版</div>
-          <div style="font-size:22px;font-weight:800;margin:6px 0;">$0 <span style="font-size:12px;color:var(--muted);">/ 月</span></div>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">¥5,000 退稅試算、雙人分帳、月曆對帳、基礎 JSON 匯出。</p>
-          <button type="button" data-plan="free" class="plan-select-btn btn btn-outline" style="width:100%;">切換至 Free</button>
-        </div>
-        <div class="card" style="padding:16px;border-color:var(--primary);">
-          <div style="font-size:15px;font-weight:700;">Pro 進階版</div>
-          <div style="font-size:22px;font-weight:800;margin:6px 0;color:var(--primary);">NT$299 <span style="font-size:12px;color:var(--muted);">/ 月</span></div>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">解鎖 SKU 毛利報表、批次 CSV 匯出、匯率快照比對與共用帳本。</p>
-          <button type="button" data-plan="pro" class="plan-select-btn btn btn-primary" style="width:100%;">啟用 Pro 體驗</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast -->
-  <div id="toast" class="toast-box toast-hidden">
-    <span id="toast-message">已儲存</span>
-  </div>
-
-  <script type="module">
-    const $ = (id) => document.getElementById(id);
-    const toastTimerRef = { id: null };
-
-    const showErrorBanner = (msg) => {
-      const el = $('global-error-banner');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-    };
-
-    const showToast = (msg) => {
-      const el = $('toast');
-      if (!el || !$('toast-message')) return;
-      $('toast-message').textContent = msg;
-      el.classList.remove('toast-hidden');
-      clearTimeout(toastTimerRef.id);
-      toastTimerRef.id = setTimeout(() => el.classList.add('toast-hidden'), 2400);
-    };
-
-    const setLoading = (show, text = '處理中...') => {
-      const ov = $('loading-overlay');
-      if (!ov) return;
-      if ($('loading-text')) $('loading-text').textContent = text;
-      ov.style.display = show ? 'flex' : 'none';
-    };
-
-    // 安全計時器：避免任何非同步卡住導致全白畫面
-    const bootGuard = setTimeout(() => {
-      setLoading(false);
-      if ($('app-view')?.classList.contains('hidden') && $('auth-view')?.classList.contains('hidden')) {
-        $('auth-view')?.classList.remove('hidden');
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
       }
-    }, 2200);
 
-    // 全域例外防呆
-    window.addEventListener('error', (event) => {
-      setLoading(false);
-      showErrorBanner('偵測到前端例外（已防呆保護）：' + (event.message || '未知錯誤'));
-    });
-
-    // Firebase SDK 動態載入（失敗時自動退回 Demo/本機模式，絕不中斷渲染）
-    let auth = null;
-    let db = null;
-    let firestoreApi = null;
-    let authApi = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-
-    try {
-      const rawCfg = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
-      const firebaseConfig = rawCfg ? (typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg) : null;
-      if (firebaseConfig && firebaseConfig.apiKey) {
-        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-        authApi = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
-        firestoreApi = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-        const app = initializeApp(firebaseConfig);
-        auth = authApi.getAuth(app);
-        db = firestoreApi.getFirestore(app);
+      function toTWD(r) {
+        return r.currency === 'JPY' ? Number(r.amount) * Number(r.rateSnapshot || 0.215) : Number(r.amount);
       }
-    } catch (err) {
-      console.warn('Firebase 初始化略過，改以 Demo 模式運作：', err);
-    }
 
-    // 常數與工具
-    const CATEGORY_META = {
-      '餐飲': { emoji: '🍜', color: '#f97316' },
-      '交通': { emoji: '🚌', color: '#0ea5e9' },
-      '購物': { emoji: '🛍️', color: '#ec4899' },
-      '娛樂': { emoji: '🎮', color: '#a855f7' },
-      '代購/周邊': { emoji: '🎁', color: '#6366f1' },
-      '日用品': { emoji: '🧴', color: '#14b8a6' },
-      '其他': { emoji: '📦', color: '#64748b' },
-    };
-
-    const toISODate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const addDays = (b, n) => { const c = new Date(b.getFullYear(), b.getMonth(), b.getDate()); c.setDate(c.getDate() + n); return c; };
-    const formatTWD = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
-    const formatJPY = (n) => '¥' + Math.round(Number(n) || 0).toLocaleString('ja-JP');
-    const genCode = () => Math.random().toString(36).substring(2, 8).toUpperCase();
-    const escapeHtml = (t) => { const d = document.createElement('div'); d.textContent = String(t ?? ''); return d.innerHTML; };
-
-    const SAMPLE_RECORDS = [
-      { id: 'demo_1', date: toISODate(new Date()), type: 'expense', category: '購物', currency: 'JPY', amount: 18500, rate: 0.215, note: '藥妝與免稅商品', payer: '自己', splitType: 'personal', settled: true, createdBy: { name: 'Demo 帳號' }, createdAt: Date.now() - 3000 },
-      { id: 'demo_2', date: toISODate(new Date()), type: 'expense', category: '代購/周邊', currency: 'JPY', amount: 9200, rate: 0.215, note: '秋葉原限定立牌代墊', payer: '自己', splitType: 'advance', settled: false, createdBy: { name: 'Demo 帳號' }, createdAt: Date.now() - 2000 },
-      { id: 'demo_3', date: toISODate(addDays(new Date(), -1)), type: 'expense', category: '餐飲', currency: 'JPY', amount: 4200, rate: 0.215, note: '新宿燒肉', payer: 'Yuki', splitType: 'advance', settled: false, createdBy: { name: 'Yuki' }, createdAt: Date.now() - 1000 },
-    ];
-
-    // 狀態
-    let selectedMode = 'consumer'; // 'consumer' | 'business'
-    let planTier = 'free'; // 'free' | 'pro'
-    let authMode = 'login';
-    let isDemoSession = false;
-    let currentUser = null;
-    let userLedgers = [];
-    let currentLedger = null;
-    let records = [];
-    let unsubLedgers = null;
-    let unsubRecords = null;
-
-    const now = new Date();
-    let viewYear = now.getFullYear();
-    let viewMonth = now.getMonth();
-    let selectedDate = toISODate(now);
-    let currentType = 'expense';
-    let editingId = null;
-    let rangeMode = 'day';
-    let defaultJpyRate = 0.215;
-
-    const getTWD = (r) => r.currency === 'JPY' ? Math.round(Number(r.amount || 0) * Number(r.rate || defaultJpyRate)) : Math.round(Number(r.amount || 0));
-
-    const copyText = (text, msg) => {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        showToast(msg);
-      } catch {
-        showToast('複製失敗，請手動選取');
+      function applyModeSelection(mode) {
+        selectedMode = mode === 'business' ? 'business' : 'consumer';
+        $('select-mode-c').classList.toggle('active', selectedMode === 'consumer');
+        $('select-mode-b').classList.toggle('active', selectedMode === 'business');
+        const label = selectedMode === 'business' ? '工作室／賣家版' : '個人／旅伴版';
+        $('auth-submit-btn').textContent = authMode === 'register' ? `以「${label}」註冊` : `以「${label}」登入`;
       }
-    };
 
-    // 主題切換
-    const toggleTheme = () => document.documentElement.classList.toggle('dark');
-    $('theme-toggle')?.addEventListener('click', toggleTheme);
-    $('auth-theme-toggle')?.addEventListener('click', toggleTheme);
-
-    // 模式分流選擇（登入前）
-    const applyModeSelection = (mode) => {
-      selectedMode = mode === 'business' ? 'business' : 'consumer';
-      $('select-mode-c')?.classList.toggle('active', selectedMode === 'consumer');
-      $('select-mode-b')?.classList.toggle('active', selectedMode === 'business');
-      if ($('auth-submit-btn')) {
-        $('auth-submit-btn').textContent = authMode === 'register'
-          ? `以 ${selectedMode === 'business' ? 'B 端' : 'C 端'} 模式註冊`
-          : `以 ${selectedMode === 'business' ? 'B 端' : 'C 端'} 模式登入`;
-      }
-    };
-    $('select-mode-c')?.addEventListener('click', () => applyModeSelection('consumer'));
-    $('select-mode-b')?.addEventListener('click', () => applyModeSelection('business'));
-
-    // 登入 / 註冊 Tab
-    const setAuthMode = (mode) => {
-      authMode = mode;
-      const isReg = mode === 'register';
-      $('auth-name-wrap')?.classList.toggle('hidden', !isReg);
-      $('tab-login')?.classList.toggle('btn-primary', !isReg);
-      $('tab-register')?.classList.toggle('btn-primary', isReg);
-      $('auth-error')?.classList.add('hidden');
-      applyModeSelection(selectedMode);
-    };
-    $('tab-login')?.addEventListener('click', () => setAuthMode('login'));
-    $('tab-register')?.addEventListener('click', () => setAuthMode('register'));
-
-    // 進入主畫面
-    const enterApp = (userObj, isDemo = false) => {
-      currentUser = userObj;
-      isDemoSession = isDemo;
-      $('auth-view')?.classList.add('hidden');
-      $('app-view')?.classList.remove('hidden');
-      if ($('current-user-pill')) $('current-user-pill').textContent = userObj.name || userObj.email || '使用者';
-      if ($('payer-input')) $('payer-input').value = userObj.name || '自己';
-
-      if (isDemo || !db) {
-        userLedgers = [
-          { id: 'demo_c', name: '東京旅伴分帳本', type: 'shared', inviteCode: 'JP2026', members: [{ name: 'Demo 帳號' }, { name: 'Yuki' }] },
-          { id: 'demo_b', name: '選品工作室批次帳本', type: 'private', members: [{ name: 'Demo 帳號' }] },
-        ];
-        currentLedger = userLedgers[0];
-        records = SAMPLE_RECORDS.slice();
-        updateLedgerHeader();
-        renderLedgersModalList();
+      function enterApp(user, demoFlag) {
+        currentUser = user;
+        isDemo = Boolean(demoFlag);
+        $('auth-view').classList.add('hidden');
+        $('app-view').classList.remove('hidden');
+        $('current-user-pill').textContent = user.name || user.email || '使用者';
+        $('tx-payer').value = user.name || '自己';
+        $('current-ledger-members').textContent = isDemo ? '成員：Demo 帳號、Yuki（範例）' : `成員：${user.name || user.email}（私人空白帳本）`;
+        records = isDemo ? SAMPLE_RECORDS.slice() : [];
         renderAll();
       }
-      setLoading(false);
-    };
 
-    // Demo 快速體驗
-    $('demo-enter-btn')?.addEventListener('click', () => {
-      enterApp({ uid: 'demo_user', name: selectedMode === 'business' ? 'Demo 工作室' : 'Demo 旅伴', email: 'demo@example.com' }, true);
-      showToast(`已進入 ${selectedMode === 'business' ? 'B 端' : 'C 端'} Demo 模式`);
-    });
+      function renderAll() {
+        const isBusiness = selectedMode === 'business';
+        $('current-mode-badge').textContent = isBusiness ? '工作室／賣家版' : '個人／旅伴版';
+        $('current-plan-badge').textContent = planTier === 'pro' ? 'Pro 進階版' : 'Free 免費版';
+        $('consumer-tax-panel').classList.toggle('hidden', isBusiness);
+        $('business-margin-panel').classList.toggle('hidden', !isBusiness);
 
-    // Firebase 登入 / 註冊
-    $('auth-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = $('auth-email')?.value.trim() || '';
-      const pw = $('auth-password')?.value || '';
-      const name = $('auth-name')?.value.trim() || email.split('@')[0] || '使用者';
-      $('auth-error')?.classList.add('hidden');
+        let expTWD = 0;
+        let incTWD = 0;
+        let jpyExp = 0;
 
-      if (!auth || !authApi) {
-        enterApp({ uid: 'local_' + Date.now(), name, email }, true);
-        showToast('未設定雲端金鑰，已切換至本機體驗模式');
-        return;
-      }
-
-      setLoading(true, authMode === 'register' ? '正在建立帳號...' : '正在登入...');
-      try {
-        if (authMode === 'register') {
-          const cred = await authApi.createUserWithEmailAndPassword(auth, email, pw);
-          await authApi.updateProfile(cred.user, { displayName: name });
-        } else {
-          await authApi.signInWithEmailAndPassword(auth, email, pw);
-        }
-        showToast('登入成功');
-      } catch (err) {
-        setLoading(false);
-        if ($('auth-error')) {
-          $('auth-error').textContent = '驗證失敗：' + (err?.message || '請檢查帳密');
-          $('auth-error').classList.remove('hidden');
-        }
-      }
-    });
-
-    // 登出
-    $('logout-btn')?.addEventListener('click', async () => {
-      try {
-        if (unsubLedgers) unsubLedgers();
-        if (unsubRecords) unsubRecords();
-        if (auth && authApi && !isDemoSession) await authApi.signOut(auth);
-      } catch (err) {
-        console.warn(err);
-      }
-      isDemoSession = false;
-      currentUser = null;
-      currentLedger = null;
-      records = [];
-      $('app-view')?.classList.add('hidden');
-      $('auth-view')?.classList.remove('hidden');
-      showToast('已登出');
-    });
-
-    // 模式切換（C / B）
-    $('switch-mode-btn')?.addEventListener('click', () => {
-      selectedMode = selectedMode === 'consumer' ? 'business' : 'consumer';
-      applyModeSelection(selectedMode);
-      renderAll();
-      showToast(`已切換至 ${selectedMode === 'business' ? 'B 端工作室模式' : 'C 端個人／旅伴模式'}`);
-    });
-
-    // Pro 方案 Modal
-    $('open-plan-modal-btn')?.addEventListener('click', () => $('plan-modal')?.classList.remove('hidden'));
-    $('open-plan-inline-btn')?.addEventListener('click', () => $('plan-modal')?.classList.remove('hidden'));
-    $('unlock-margin-btn')?.addEventListener('click', () => $('plan-modal')?.classList.remove('hidden'));
-    $('close-plan-modal-btn')?.addEventListener('click', () => $('plan-modal')?.classList.add('hidden'));
-    document.querySelectorAll('.plan-select-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        planTier = btn.dataset.plan === 'pro' ? 'pro' : 'free';
-        $('plan-modal')?.classList.add('hidden');
-        renderAll();
-        showToast(planTier === 'pro' ? '已啟用 Pro 進階體驗' : '已切換至 Free 免費版');
-      });
-    });
-
-    // 帳本 Modal
-    const userLedgersCol = (uid) => firestoreApi.collection(db, 'artifacts', appId, 'users', uid, 'ledgers');
-    const sharedLedgersCol = () => firestoreApi.collection(db, 'artifacts', appId, 'public', 'data', 'shared_ledgers');
-    const privateRecordsCol = (uid, ledgerId) => firestoreApi.collection(db, 'artifacts', appId, 'users', uid, `tx_${ledgerId}`);
-    const sharedRecordsCol = (ledgerId) => firestoreApi.collection(db, 'artifacts', appId, 'public', 'data', `shared_tx_${ledgerId}`);
-
-    function updateLedgerHeader() {
-      if (!currentLedger) return;
-      if ($('current-ledger-title')) $('current-ledger-title').textContent = currentLedger.name;
-      const members = Array.isArray(currentLedger.members) ? currentLedger.members.map((m) => m.name).join('、') : '我';
-      if ($('current-ledger-members')) $('current-ledger-members').textContent = `成員：${members}`;
-      if (currentLedger.type === 'shared' && currentLedger.inviteCode) {
-        $('invite-code-box')?.classList.remove('hidden');
-        if ($('invite-code-display')) $('invite-code-display').textContent = currentLedger.inviteCode;
-      } else {
-        $('invite-code-box')?.classList.add('hidden');
-      }
-    }
-
-    function renderLedgersModalList() {
-      const wrap = $('ledgers-list');
-      if (!wrap) return;
-      wrap.innerHTML = userLedgers.map((l) => {
-        const active = currentLedger && currentLedger.id === l.id;
-        return `<button type="button" data-select-ledger="${escapeHtml(l.id)}" class="btn btn-outline" style="width:100%;justify-content:space-between;padding:12px;${active ? 'border-color:var(--primary);' : ''}">
-          <span style="text-align:left;"><strong>${escapeHtml(l.name)}</strong><br/><small style="color:var(--muted);">${l.type === 'shared' ? '共用帳本 • ' + (l.inviteCode || '') : '私人帳本'}</small></span>
-          <span>${active ? '使用中' : '切換'}</span>
-        </button>`;
-      }).join('');
-    }
-
-    $('open-ledger-modal-btn')?.addEventListener('click', () => { renderLedgersModalList(); $('ledger-modal')?.classList.remove('hidden'); });
-    $('close-ledger-modal-btn')?.addEventListener('click', () => $('ledger-modal')?.classList.add('hidden'));
-    $('copy-invite-btn')?.addEventListener('click', () => copyText($('invite-code-display')?.textContent || '', '已複製邀請碼'));
-
-    $('ledgers-list')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-select-ledger]');
-      if (!btn) return;
-      const found = userLedgers.find((l) => l.id === btn.dataset.selectLedger);
-      if (found) {
-        currentLedger = found;
-        updateLedgerHeader();
-        if (!isDemoSession && db && currentUser) subscribeRecords(found);
-        renderAll();
-        $('ledger-modal')?.classList.add('hidden');
-        showToast(`已切換至：${found.name}`);
-      }
-    });
-
-    $('create-ledger-btn')?.addEventListener('click', async () => {
-      const name = $('new-ledger-name')?.value.trim() || '';
-      const type = $('new-ledger-type')?.value || 'shared';
-      if (!name) return showToast('請輸入帳本名稱');
-      const ledgerId = 'lg_' + Date.now().toString(36);
-      const data = {
-        id: ledgerId,
-        name,
-        type,
-        inviteCode: type === 'shared' ? genCode() : '',
-        members: [{ name: currentUser?.name || '我' }],
-      };
-      if (isDemoSession || !db || !currentUser) {
-        userLedgers.push(data);
-        currentLedger = data;
-        $('new-ledger-name').value = '';
-        updateLedgerHeader();
-        renderLedgersModalList();
-        renderAll();
-        showToast('已建立帳本');
-        return;
-      }
-      try {
-        if (type === 'shared') await firestoreApi.setDoc(firestoreApi.doc(sharedLedgersCol(), ledgerId), data);
-        await firestoreApi.setDoc(firestoreApi.doc(userLedgersCol(currentUser.uid), ledgerId), data);
-        $('new-ledger-name').value = '';
-        showToast('已建立雲端帳本');
-      } catch (err) {
-        showToast('建立失敗：' + err.message);
-      }
-    });
-
-    $('join-ledger-btn')?.addEventListener('click', async () => {
-      const code = ($('join-code-input')?.value || '').trim().toUpperCase();
-      if (!code) return showToast('請輸入邀請碼');
-      if (isDemoSession || !db || !currentUser) {
-        const found = userLedgers.find((l) => (l.inviteCode || '').toUpperCase() === code);
-        if (found) {
-          currentLedger = found;
-          updateLedgerHeader();
-          renderAll();
-          $('ledger-modal')?.classList.add('hidden');
-          showToast(`已加入：${found.name}`);
-        } else {
-          showToast('Demo 模式找不到此邀請碼（可試 JP2026）');
-        }
-        return;
-      }
-      try {
-        const snap = await firestoreApi.getDocs(sharedLedgersCol());
-        const target = snap.docs.find((d) => (d.data().inviteCode || '').toUpperCase() === code);
-        if (!target) return showToast('找不到對應邀請碼');
-        const data = { id: target.id, ...target.data() };
-        await firestoreApi.setDoc(firestoreApi.doc(userLedgersCol(currentUser.uid), target.id), data);
-        currentLedger = data;
-        updateLedgerHeader();
-        subscribeRecords(data);
-        $('ledger-modal')?.classList.add('hidden');
-        showToast(`已加入：${data.name}`);
-      } catch (err) {
-        showToast('加入失敗：' + err.message);
-      }
-    });
-
-    function subscribeRecords(ledger) {
-      if (unsubRecords) unsubRecords();
-      const colRef = ledger.type === 'shared' ? sharedRecordsCol(ledger.id) : privateRecordsCol(currentUser.uid, ledger.id);
-      unsubRecords = firestoreApi.onSnapshot(
-        colRef,
-        (snap) => {
-          records = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderAll();
-        },
-        (err) => console.warn('訂閱交易失敗：', err)
-      );
-    }
-
-    // 表單操作
-    const setType = (t) => {
-      currentType = t;
-      $('type-expense').style.background = t === 'expense' ? 'var(--surface)' : 'transparent';
-      $('type-income').style.background = t === 'income' ? 'var(--surface)' : 'transparent';
-    };
-    const updateRateRow = () => {
-      const isJPY = $('currency-input')?.value === 'JPY';
-      $('rate-row')?.classList.toggle('hidden', !isJPY);
-      if (isJPY) {
-        const amt = Number($('amount-input')?.value) || 0;
-        const rt = Number($('rate-input')?.value) || defaultJpyRate;
-        if ($('twd-preview')) $('twd-preview').textContent = `≈ ${formatTWD(amt * rt)} TWD`;
-      }
-    };
-    const resetForm = () => {
-      editingId = null;
-      if ($('form-mode-label')) $('form-mode-label').textContent = '新增紀錄';
-      $('cancel-edit-btn')?.classList.add('hidden');
-      if ($('submit-btn')) $('submit-btn').textContent = '新增紀錄';
-      if ($('amount-input')) $('amount-input').value = '';
-      if ($('note-input')) $('note-input').value = '';
-      if ($('currency-input')) $('currency-input').value = selectedMode === 'business' ? 'JPY' : 'TWD';
-      if ($('rate-input')) $('rate-input').value = defaultJpyRate;
-      if ($('date-input')) $('date-input').value = selectedDate;
-      $('form-error')?.classList.add('hidden');
-      updateRateRow();
-    };
-
-    $('type-expense')?.addEventListener('click', () => setType('expense'));
-    $('type-income')?.addEventListener('click', () => setType('income'));
-    $('currency-input')?.addEventListener('change', () => {
-      if ($('currency-input').value === 'JPY' && $('rate-input')) $('rate-input').value = defaultJpyRate;
-      updateRateRow();
-    });
-    $('amount-input')?.addEventListener('input', updateRateRow);
-    $('rate-input')?.addEventListener('input', updateRateRow);
-    $('default-rate-input')?.addEventListener('change', () => {
-      const v = Number($('default-rate-input').value);
-      if (v > 0 && v <= 10) { defaultJpyRate = v; updateRateRow(); renderAll(); showToast(`預設匯率已更新為 ${v}`); }
-    });
-    $('cancel-edit-btn')?.addEventListener('click', resetForm);
-
-    $('transaction-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const date = $('date-input')?.value || selectedDate;
-      const currency = $('currency-input')?.value || 'TWD';
-      const amount = Number($('amount-input')?.value);
-      const rate = currency === 'JPY' ? Number($('rate-input')?.value) || defaultJpyRate : 1;
-      if (!Number.isFinite(amount) || amount <= 0) {
-        if ($('form-error')) { $('form-error').textContent = '請輸入大於 0 的金額。'; $('form-error').classList.remove('hidden'); }
-        return;
-      }
-      const payload = {
-        id: editingId || ('tx_' + Date.now().toString(36)),
-        date,
-        type: currentType,
-        category: $('category-input')?.value || '其他',
-        currency,
-        amount,
-        rate,
-        note: $('note-input')?.value.trim() || '',
-        payer: $('payer-input')?.value.trim() || '自己',
-        splitType: $('split-type-input')?.value || 'personal',
-        settled: $('settled-input')?.value === 'true',
-        createdBy: { name: currentUser?.name || '使用者' },
-        createdAt: Date.now(),
-      };
-
-      if (isDemoSession || !db || !currentUser || !currentLedger) {
-        if (editingId) records = records.map((r) => (r.id === editingId ? payload : r));
-        else records.unshift(payload);
-        selectedDate = date;
-        resetForm();
-        renderAll();
-        showToast('已儲存紀錄');
-        return;
-      }
-
-      try {
-        const colRef = currentLedger.type === 'shared' ? sharedRecordsCol(currentLedger.id) : privateRecordsCol(currentUser.uid, currentLedger.id);
-        if (editingId) await firestoreApi.updateDoc(firestoreApi.doc(colRef, editingId), payload);
-        else await firestoreApi.addDoc(colRef, payload);
-        selectedDate = date;
-        resetForm();
-        showToast('已同步至雲端');
-      } catch (err) {
-        showToast('儲存失敗：' + err.message);
-      }
-    });
-
-    // 篩選與渲染
-    const getFiltered = () => {
-      const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
-      const today = new Date();
-      const s7 = toISODate(addDays(today, -6));
-      const s30 = toISODate(addDays(today, -29));
-      const tISO = toISODate(today);
-      const kw = ($('filter-keyword')?.value || '').trim().toLowerCase();
-      const cat = $('filter-category')?.value || 'all';
-      const typ = $('filter-type')?.value || 'all';
-      const spl = $('filter-split')?.value || 'all';
-      return records.filter((r) => {
-        if (rangeMode === 'day' && r.date !== selectedDate) return false;
-        if (rangeMode === '7d' && (r.date < s7 || r.date > tISO)) return false;
-        if (rangeMode === '30d' && (r.date < s30 || r.date > tISO)) return false;
-        if (rangeMode === 'month' && !String(r.date || '').startsWith(monthPrefix)) return false;
-        if (cat !== 'all' && r.category !== cat) return false;
-        if (typ !== 'all' && r.type !== typ) return false;
-        if (spl === 'unsettled' && r.settled !== false) return false;
-        if (spl === 'advance' && r.splitType !== 'advance') return false;
-        if (kw && !`${r.note} ${r.category} ${r.payer} ${r.createdBy?.name || ''}`.toLowerCase().includes(kw)) return false;
-        return true;
-      });
-    };
-
-    function renderAll() {
-      if ($('default-rate-input')) $('default-rate-input').value = defaultJpyRate;
-      const isBusiness = selectedMode === 'business';
-      if ($('current-mode-badge')) $('current-mode-badge').textContent = isBusiness ? 'B 端：工作室／選品／團務版' : 'C 端：個人／旅伴版';
-      if ($('current-plan-badge')) $('current-plan-badge').textContent = planTier === 'pro' ? 'Pro 進階版' : 'Free 免費版';
-      $('consumer-tax-panel')?.classList.toggle('hidden', isBusiness);
-      $('business-margin-panel')?.classList.toggle('hidden', !isBusiness);
-      $('margin-locked-box')?.classList.toggle('hidden', planTier === 'pro');
-
-      const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
-      if ($('calendar-title')) $('calendar-title').textContent = `${viewYear} 年 ${viewMonth + 1} 月`;
-      if ($('month-label-badge')) $('month-label-badge').textContent = `${viewYear}/${String(viewMonth + 1).padStart(2, '0')}`;
-
-      const monthRecs = records.filter((r) => String(r.date || '').startsWith(monthPrefix));
-      let mExp = 0, mExpJ = 0, mInc = 0, mIncJ = 0;
-      monthRecs.forEach((r) => {
-        const twd = getTWD(r);
-        if (r.type === 'expense') { mExp += twd; if (r.currency === 'JPY') mExpJ += Number(r.amount || 0); }
-        else { mInc += twd; if (r.currency === 'JPY') mIncJ += Number(r.amount || 0); }
-      });
-
-      if ($('month-expense')) $('month-expense').textContent = formatTWD(mExp);
-      if ($('month-expense-jpy')) $('month-expense-jpy').textContent = `含 ${formatJPY(mExpJ)}`;
-      if ($('month-income')) $('month-income').textContent = formatTWD(mInc);
-      if ($('month-income-jpy')) $('month-income-jpy').textContent = `含 ${formatJPY(mIncJ)}`;
-      const bal = mInc - mExp;
-      if ($('month-balance')) $('month-balance').textContent = (bal < 0 ? '-' : '') + formatTWD(Math.abs(bal));
-      if ($('month-count-label')) $('month-count-label').textContent = `本月共 ${monthRecs.length} 筆`;
-
-      // C 端退稅門檻
-      const diffTax = Math.max(0, 5000 - mExpJ);
-      if ($('tax-status-text')) {
-        $('tax-status-text').textContent = mExpJ >= 5000
-          ? `本月日幣支出 ${formatJPY(mExpJ)}，已達 ¥5,000 退稅門檻！`
-          : `本月日幣支出 ${formatJPY(mExpJ)}，距 ¥5,000 退稅門檻還差 ${formatJPY(diffTax)}。`;
-      }
-      if ($('tax-refund-estimate')) $('tax-refund-estimate').textContent = `預估退稅：${formatJPY(mExpJ >= 5000 ? mExpJ * 0.09 : 0)}`;
-
-      // B 端毛利與第 4 格 KPI
-      const skuQty = Number($('sku-qty-input')?.value) || 1;
-      const skuPrice = Number($('sku-price-input')?.value) || 0;
-      const revenue = skuQty * skuPrice;
-      const profit = revenue - mExp;
-      const marginPct = revenue > 0 ? Math.round((profit / revenue) * 100) : 0;
-      if ($('sku-revenue')) $('sku-revenue').textContent = formatTWD(revenue);
-      if ($('sku-profit')) $('sku-profit').textContent = `${formatTWD(profit)} (${marginPct}%)`;
-
-      const unsettledRecs = records.filter((r) => !r.settled && r.splitType === 'advance');
-      const unsettledSum = unsettledRecs.reduce((s, r) => s + getTWD(r), 0);
-      if (isBusiness) {
-        if ($('kpi-fourth-label')) $('kpi-fourth-label').textContent = '預估毛利率';
-        if ($('kpi-fourth-value')) $('kpi-fourth-value').textContent = `${marginPct}%`;
-        if ($('kpi-fourth-sub')) $('kpi-fourth-sub').textContent = `預估毛利 ${formatTWD(profit)}`;
-      } else {
-        if ($('kpi-fourth-label')) $('kpi-fourth-label').textContent = '未結清代墊總額';
-        if ($('kpi-fourth-value')) $('kpi-fourth-value').textContent = formatTWD(unsettledSum);
-        if ($('kpi-fourth-sub')) $('kpi-fourth-sub').textContent = unsettledRecs.length ? `共 ${unsettledRecs.length} 筆待結清` : '目前無未結清帳款';
-      }
-
-      // 月曆
-      const map = {};
-      records.forEach((r) => {
-        if (!map[r.date]) map[r.date] = { exp: 0, inc: 0 };
-        if (r.type === 'expense') map[r.date].exp += getTWD(r);
-        else map[r.date].inc += getTWD(r);
-      });
-      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-      const days = new Date(viewYear, viewMonth + 1, 0).getDate();
-      let calHtml = '';
-      for (let i = 0; i < firstDay; i++) calHtml += `<div class="calendar-day" style="opacity:0.35;cursor:default;"></div>`;
-      for (let d = 1; d <= days; d++) {
-        const iso = `${monthPrefix}-${String(d).padStart(2, '0')}`;
-        const info = map[iso];
-        const sel = iso === selectedDate ? 'selected' : '';
-        calHtml += `<button type="button" data-date="${iso}" class="calendar-day ${sel}">
-          <span style="font-size:12px;font-weight:700;">${d}</span>
-          ${info ? `<span class="tabular-nums" style="margin-top:auto;font-size:10px;color:${info.exp > 0 ? 'var(--rose)' : 'var(--emerald)'};">${info.exp > 0 ? '-' + Math.round(info.exp) : '+' + Math.round(info.inc)}</span>` : ''}
-        </button>`;
-      }
-      if ($('calendar-grid')) $('calendar-grid').innerHTML = calHtml;
-
-      // 分類與 SVG 趨勢圖
-      const expRecs = monthRecs.filter((r) => r.type === 'expense');
-      if (!mExp) {
-        if ($('category-chart')) $('category-chart').innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:24px 0;">本月尚無支出資料</div>`;
-        if ($('trend-chart')) $('trend-chart').innerHTML = `<div style="font-size:12px;color:var(--muted);">本月尚無支出趨勢</div>`;
-      } else {
-        const sums = {};
-        expRecs.forEach((r) => { sums[r.category] = (sums[r.category] || 0) + getTWD(r); });
-        if ($('category-chart')) {
-          $('category-chart').innerHTML = Object.entries(sums).sort((a, b) => b[1] - a[1]).map(([c, amt]) => {
-            const pct = Math.round((amt / mExp) * 100);
-            const meta = CATEGORY_META[c] || CATEGORY_META['其他'];
-            return `<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>${meta.emoji} ${escapeHtml(c)}</span><span class="tabular-nums">${formatTWD(amt)} (${pct}%)</span></div><div style="height:7px;border-radius:999px;background:var(--surface-2);overflow:hidden;"><div style="width:${pct}%;height:100%;background:${meta.color};"></div></div></div>`;
-          }).join('');
-        }
-        const daily = new Array(days).fill(0);
-        expRecs.forEach((r) => { const idx = Number(String(r.date).split('-')[2]) - 1; if (daily[idx] !== undefined) daily[idx] += getTWD(r); });
-        const max = Math.max(...daily, 1);
-        const bars = daily.map((v, i) => {
-          const h = (v / max) * 105;
-          return `<rect x="${14 + (i * 292) / days}" y="${125 - h}" width="${Math.max(3, 292 / days - 2)}" height="${Math.max(v > 0 ? 2 : 0, h)}" rx="2" fill="#f43f5e"></rect>`;
-        }).join('');
-        if ($('trend-chart')) $('trend-chart').innerHTML = `<svg viewBox="0 0 320 150" style="width:100%;height:100%;"><line x1="14" y1="125" x2="306" y2="125" stroke="currentColor" opacity="0.2"/>${bars}</svg>`;
-      }
-
-      if (!editingId) {
-        if ($('selected-date-title')) $('selected-date-title').textContent = selectedDate;
-        if ($('date-input')) $('date-input').value = selectedDate;
-      }
-
-      // 明細
-      const list = getFiltered();
-      if ($('list-count')) $('list-count').textContent = `${list.length} 筆`;
-      $('daily-empty')?.classList.toggle('hidden', list.length > 0);
-      if ($('daily-list')) {
-        $('daily-list').innerHTML = list.map((item) => {
-          const meta = CATEGORY_META[item.category] || CATEGORY_META['其他'];
-          const isInc = item.type === 'income';
-          return `<li style="padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-              <div>
-                <div style="font-size:13px;font-weight:700;">${meta.emoji} ${escapeHtml(item.note || item.category)}</div>
-                <div style="font-size:11px;color:var(--muted);">${escapeHtml(item.date)} • 付款：${escapeHtml(item.payer || '-')} • ${escapeHtml(item.createdBy?.name || '')}</div>
-              </div>
-              <div class="tabular-nums" style="font-size:13px;font-weight:800;color:${isInc ? 'var(--emerald)' : 'var(--rose)'};">${isInc ? '+' : '-'}${item.currency === 'JPY' ? formatJPY(item.amount) : formatTWD(item.amount)}</div>
-            </div>
-            <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px;">
-              ${item.splitType === 'advance' ? `<button type="button" data-toggle="${escapeHtml(item.id)}" class="btn btn-outline" style="padding:2px 8px;font-size:11px;">${item.settled ? '已結清' : '未結清'}</button>` : ''}
-              <button type="button" data-edit="${escapeHtml(item.id)}" class="btn btn-outline" style="padding:2px 8px;font-size:11px;">編輯</button>
-              <button type="button" data-del="${escapeHtml(item.id)}" class="btn btn-rose-soft" style="padding:2px 8px;font-size:11px;">刪除</button>
-            </div>
-          </li>`;
-        }).join('');
-      }
-    }
-
-    // 事件綁定
-    ['sku-qty-input', 'sku-price-input', 'card-fee-input'].forEach((id) => $(id)?.addEventListener('input', renderAll));
-    $('calendar-grid')?.addEventListener('click', (e) => { const b = e.target.closest('.calendar-day[data-date]'); if (b) { selectedDate = b.dataset.date; renderAll(); } });
-    $('prev-month-btn')?.addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
-    $('next-month-btn')?.addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
-    $('today-btn')?.addEventListener('click', () => { const t = new Date(); viewYear = t.getFullYear(); viewMonth = t.getMonth(); selectedDate = toISODate(t); renderAll(); });
-
-    document.querySelectorAll('.range-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        rangeMode = btn.dataset.range;
-        document.querySelectorAll('.range-btn').forEach((b) => b.classList.toggle('btn-primary', b.dataset.range === rangeMode));
-        renderAll();
-      });
-    });
-    ['filter-keyword', 'filter-category', 'filter-type', 'filter-split'].forEach((id) => $(id)?.addEventListener('input', renderAll));
-
-    $('daily-list')?.addEventListener('click', async (e) => {
-      const tBtn = e.target.closest('[data-toggle]');
-      const dBtn = e.target.closest('[data-del]');
-      const eBtn = e.target.closest('[data-edit]');
-      if (tBtn) {
-        records = records.map((r) => (r.id === tBtn.dataset.toggle ? { ...r, settled: !r.settled } : r));
-        renderAll();
-        showToast('已更新結清狀態');
-      } else if (dBtn) {
-        records = records.filter((r) => r.id !== dBtn.dataset.del);
-        renderAll();
-        showToast('已刪除紀錄');
-      } else if (eBtn) {
-        const rec = records.find((r) => r.id === eBtn.dataset.edit);
-        if (!rec) return;
-        editingId = rec.id;
-        if ($('form-mode-label')) $('form-mode-label').textContent = '編輯紀錄中';
-        $('cancel-edit-btn')?.classList.remove('hidden');
-        if ($('submit-btn')) $('submit-btn').textContent = '儲存修改';
-        setType(rec.type);
-        $('date-input').value = rec.date;
-        $('category-input').value = rec.category;
-        $('currency-input').value = rec.currency;
-        $('amount-input').value = rec.amount;
-        $('rate-input').value = rec.rate || defaultJpyRate;
-        $('note-input').value = rec.note || '';
-        $('payer-input').value = rec.payer || '';
-        $('split-type-input').value = rec.splitType || 'personal';
-        $('settled-input').value = String(rec.settled);
-        updateRateRow();
-      }
-    });
-
-    $('copy-summary-btn')?.addEventListener('click', () => {
-      const list = getFiltered();
-      const exp = list.filter((r) => r.type === 'expense').reduce((s, r) => s + getTWD(r), 0);
-      copyText(`【${currentLedger?.name || '帳本'} ${selectedMode.toUpperCase()} 摘要】\n筆數：${list.length}\n支出：${formatTWD(exp)}`, '已複製摘要');
-    });
-
-    $('export-json-btn')?.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ mode: selectedMode, plan: planTier, ledger: currentLedger, records }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `ledger-${selectedMode}-${toISODate(new Date())}.json`;
-      a.click();
-      showToast('已匯出 JSON');
-    });
-
-    $('export-csv-btn')?.addEventListener('click', () => {
-      if (planTier !== 'pro' && selectedMode === 'business') {
-        $('plan-modal')?.classList.remove('hidden');
-        return showToast('B 端批次 CSV 匯出為 Pro 功能');
-      }
-      const rows = [['date', 'type', 'category', 'currency', 'amount', 'rate', 'twd', 'payer', 'settled', 'note']];
-      records.forEach((r) => rows.push([r.date, r.type, r.category, r.currency, r.amount, r.rate || 1, getTWD(r), r.payer || '', r.settled ? 'true' : 'false', r.note || '']));
-      const csv = rows.map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `ledger-${selectedMode}-${toISODate(new Date())}.csv`;
-      a.click();
-      showToast('已匯出 CSV');
-    });
-
-    // 啟動 Auth 監聽
-    if (auth && authApi) {
-      authApi.onAuthStateChanged(auth, async (user) => {
-        clearTimeout(bootGuard);
-        if (user) {
-          enterApp({ uid: user.uid, name: user.displayName || user.email || '使用者', email: user.email || '' }, false);
-          try {
-            const snap = await firestoreApi.getDocs(userLedgersCol(user.uid));
-            if (snap.empty) {
-              const def = { id: 'personal_default', name: '我的私人帳本', type: 'private', members: [{ name: user.displayName || user.email || '我' }] };
-              await firestoreApi.setDoc(firestoreApi.doc(userLedgersCol(user.uid), 'personal_default'), def);
-            }
-            unsubLedgers = firestoreApi.onSnapshot(userLedgersCol(user.uid), (s) => {
-              userLedgers = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-              if (!currentLedger && userLedgers.length) {
-                currentLedger = userLedgers[0];
-                updateLedgerHeader();
-                subscribeRecords(currentLedger);
-              }
-              renderLedgersModalList();
-            });
-          } catch (err) {
-            console.warn(err);
+        records.forEach((r) => {
+          const twd = toTWD(r);
+          if (r.type === 'income') incTWD += twd;
+          else {
+            expTWD += twd;
+            if (r.currency === 'JPY') jpyExp += Number(r.amount) || 0;
           }
-        } else if (!isDemoSession) {
-          $('app-view')?.classList.add('hidden');
-          $('auth-view')?.classList.remove('hidden');
-          setLoading(false);
+        });
+
+        $('stat-expense').textContent = '$' + Math.round(expTWD).toLocaleString();
+        $('stat-income').textContent = '$' + Math.round(incTWD).toLocaleString();
+        $('stat-balance').textContent = '$' + Math.round(incTWD - expTWD).toLocaleString();
+        $('stat-count').textContent = records.length + ' 筆';
+        $('list-summary').textContent = records.length + ' 筆';
+
+        const feeRate = Number($('card-fee-input').value) || 0;
+        const diff = 5000 - jpyExp;
+        $('tax-status-text').textContent = diff <= 0
+          ? `本月日幣支出 ¥${Math.round(jpyExp).toLocaleString()}，已達 ¥5,000 退稅門檻（刷卡費估算 ${feeRate}%）。`
+          : `本月日幣支出 ¥${Math.round(jpyExp).toLocaleString()}，距退稅門檻還差 ¥${Math.round(diff).toLocaleString()}。`;
+        $('tax-refund-estimate').textContent = '預估退稅：¥' + Math.round(jpyExp >= 5000 ? jpyExp * 0.09 : 0).toLocaleString();
+
+        const price = Number($('sku-price-input').value) || 0;
+        const profit = price - expTWD;
+        const marginRate = price > 0 ? Math.round((profit / price) * 100) : 0;
+        $('sku-profit-output').textContent = '$' + Math.round(profit).toLocaleString();
+        $('sku-rate-output').textContent = marginRate + '%';
+        $('margin-lock-tag').textContent = planTier === 'pro' ? 'Pro 已解鎖批次報表' : 'Free 版：僅顯示預覽';
+
+        const listEl = $('tx-list');
+        if (!records.length) {
+          listEl.innerHTML = '';
+          $('tx-empty').classList.remove('hidden');
+          return;
         }
+        $('tx-empty').classList.add('hidden');
+        listEl.innerHTML = records.map((r) => `
+          <li class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-900">${r.note || r.category}</span>
+                ${r.isSample ? '<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">範例資料</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-500">${r.category} • 付款人：${r.payer} • 匯率 ${r.rateSnapshot}</p>
+            </div>
+            <div class="text-right tabular-nums">
+              <p class="font-bold ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                ${r.type === 'income' ? '+' : '-'}${r.currency === 'JPY' ? '¥' + Number(r.amount).toLocaleString() : '$' + Number(r.amount).toLocaleString()}
+              </p>
+              <p class="text-[11px] text-slate-400">≈ $${Math.round(toTWD(r)).toLocaleString()} TWD</p>
+            </div>
+          </li>
+        `).join('');
+      }
+
+      $('select-mode-c').addEventListener('click', () => applyModeSelection('consumer'));
+      $('select-mode-b').addEventListener('click', () => applyModeSelection('business'));
+
+      $('tab-login').addEventListener('click', () => {
+        authMode = 'login';
+        $('auth-name-wrap').classList.add('hidden');
+        $('tab-login').className = 'rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white';
+        $('tab-register').className = 'rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700';
+        applyModeSelection(selectedMode);
       });
-    } else {
-      clearTimeout(bootGuard);
-      $('auth-view')?.classList.remove('hidden');
-      setLoading(false);
-    }
+
+      $('tab-register').addEventListener('click', () => {
+        authMode = 'register';
+        $('auth-name-wrap').classList.remove('hidden');
+        $('tab-register').className = 'rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white';
+        $('tab-login').className = 'rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700';
+        applyModeSelection(selectedMode);
+      });
+
+      $('auth-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = $('auth-email').value.trim();
+        const name = $('auth-name').value.trim() || email.split('@')[0] || '使用者';
+        enterApp({ email, name }, false);
+        showToast(authMode === 'register' ? '註冊完成，已建立空白帳本' : '登入成功（空白帳本）');
+      });
+
+      $('demo-enter-btn').addEventListener('click', () => {
+        enterApp({ email: 'demo@example.com', name: 'Demo 帳號' }, true);
+        showToast('已進入 Demo 範例帳本');
+      });
+
+      $('logout-btn').addEventListener('click', () => {
+        currentUser = null;
+        records = [];
+        $('app-view').classList.add('hidden');
+        $('auth-view').classList.remove('hidden');
+      });
+
+      $('switch-mode-btn').addEventListener('click', () => {
+        applyModeSelection(selectedMode === 'consumer' ? 'business' : 'consumer');
+        renderAll();
+      });
+
+      $('toggle-plan-btn').addEventListener('click', () => {
+        planTier = planTier === 'free' ? 'pro' : 'free';
+        renderAll();
+        showToast(planTier === 'pro' ? '已切換為 Pro 進階版體驗' : '已切換為 Free 免費版');
+      });
+
+      $('load-sample-btn').addEventListener('click', () => {
+        const seeded = SAMPLE_RECORDS.map((r, i) => ({ ...r, id: `sample_${Date.now()}_${i}` }));
+        records = [...seeded, ...records];
+        renderAll();
+        showToast('已載入範例帳本（3 筆）');
+      });
+
+      $('clear-sample-btn').addEventListener('click', () => {
+        const before = records.length;
+        records = records.filter((r) => !r.isSample);
+        renderAll();
+        showToast(`已清空 ${before - records.length} 筆範例資料`);
+      });
+
+      $('tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = Number($('tx-amount').value);
+        if (!amount || amount <= 0) return;
+        records.unshift({
+          id: 'tx_' + Date.now(),
+          type: $('tx-type').value,
+          currency: $('tx-currency').value,
+          amount,
+          rateSnapshot: Number($('tx-rate').value) || 0.215,
+          category: $('tx-category').value.trim() || '其他',
+          payer: $('tx-payer').value.trim() || '自己',
+          note: $('tx-note').value.trim(),
+          isSample: false,
+        });
+        $('tx-amount').value = '';
+        $('tx-note').value = '';
+        renderAll();
+        showToast('已新增明細');
+      });
+
+      $('export-csv-btn').addEventListener('click', () => {
+        const rows = records.map((r) => [r.type, r.currency, r.amount, r.rateSnapshot, r.category, r.payer, JSON.stringify(r.note || '')].join(','));
+        const csv = '\uFEFF類型,幣別,金額,匯率快照,分類,付款人,備註\n' + rows.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ledger.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已匯出 CSV');
+      });
+
+      $('card-fee-input').addEventListener('input', renderAll);
+      $('sku-price-input').addEventListener('input', renderAll);
+      applyModeSelection('consumer');
+    })();
   </script>
 </body>
 </html>
