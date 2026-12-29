@@ -131,20 +131,30 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">分類</label>
-            <select id="tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="餐飲">餐飲</option>
-              <option value="藥妝購物">藥妝購物</option>
-              <option value="交通">交通</option>
-              <option value="住宿">住宿</option>
-              <option value="選品／代購">選品／代購</option>
-              <option value="生活">生活</option>
-              <option value="其他">其他</option>
-            </select>
+            <select id="tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
             <input id="tx-custom-category" type="text" placeholder="輸入自訂分類名稱" class="hidden mt-2 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">付款人</label>
             <input id="tx-payer" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <!-- 工作室／選品團專屬：檔期與收款狀態 -->
+        <div id="studio-fields-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
+          <div>
+            <label class="block text-xs font-semibold text-indigo-900 mb-1">檔期／批次</label>
+            <input id="tx-batch" type="text" list="batch-suggestions" placeholder="例如：2026-12 東京連線" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm" />
+            <datalist id="batch-suggestions"></datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-indigo-900 mb-1">收款／付款狀態</label>
+            <select id="tx-payment-status" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm">
+              <option value="未收款">未收款</option>
+              <option value="訂金已收">訂金已收</option>
+              <option value="已付清">已付清</option>
+              <option value="已出貨">已出貨</option>
+              <option value="退款中">退款中</option>
+            </select>
           </div>
         </div>
         <label class="flex items-center gap-2 text-sm text-slate-700">
@@ -251,6 +261,23 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">付款人</label>
             <input id="edit-tx-payer" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <!-- 編輯彈窗：檔期與收款狀態 -->
+        <div id="edit-studio-fields-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
+          <div>
+            <label class="block text-xs font-semibold text-indigo-900 mb-1">檔期／批次</label>
+            <input id="edit-tx-batch" type="text" list="batch-suggestions" placeholder="例如：2026-12 東京連線" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-indigo-900 mb-1">收款／付款狀態</label>
+            <select id="edit-tx-payment-status" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-sm">
+              <option value="未收款">未收款</option>
+              <option value="訂金已收">訂金已收</option>
+              <option value="已付清">已付清</option>
+              <option value="已出貨">已出貨</option>
+              <option value="退款中">退款中</option>
+            </select>
           </div>
         </div>
         <label class="flex items-center gap-2 text-sm text-slate-700">
@@ -397,8 +424,10 @@
       const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxD_ofeTGJHhC-GMZ6a0bV5JB2DMIvY4WVX9eqZkZu2phBIORCOK4ZQZoy8GesqGMgVyA/exec';
       const ADMIN_API_TOKEN = 'Admin#2026';
       const ADMIN_POLL_MS = 20000;
-      const EXPENSE_CATEGORIES = ['餐飲', '藥妝購物', '交通', '住宿', '選品／代購', '生活', '其他'];
-      const INCOME_CATEGORIES = ['薪資', '活存利息', '定存利息', '股票買賣', '獎(助)學金', '政府補助', '其他'];
+      const PERSONAL_EXPENSE_CATEGORIES = ['餐飲', '藥妝購物', '交通', '住宿', '生活', '其他'];
+      const PERSONAL_INCOME_CATEGORIES = ['薪資', '活存利息', '定存利息', '股票買賣', '獎(助)學金', '政府補助', '其他'];
+      const STUDIO_EXPENSE_CATEGORIES = ['進貨成本', '國際運費', '集運／報關', '包材耗材', '平台／金流手續費', '廣告投放', '其他'];
+      const STUDIO_INCOME_CATEGORIES = ['貨款收入', '代購服務費', '尾款入帳', '退稅／補貼', '其他'];
       const CURRENCIES = [
         { code: 'JPY', label: 'JPY 日幣' },
         { code: 'TWD', label: 'TWD 台幣' },
@@ -443,6 +472,21 @@
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+      function isStudioMode() {
+        return getCurrentAccount()?.mode === 'studio';
+      }
+      function getCategoryList(type) {
+        const isIncome = type === 'income';
+        if (isStudioMode()) {
+          return isIncome ? STUDIO_INCOME_CATEGORIES : STUDIO_EXPENSE_CATEGORIES;
+        }
+        return isIncome ? PERSONAL_INCOME_CATEGORIES : PERSONAL_EXPENSE_CATEGORIES;
+      }
+      function syncStudioFieldsVisibility() {
+        const studio = isStudioMode();
+        $('studio-fields-wrap')?.classList.toggle('hidden', !studio);
+        $('edit-studio-fields-wrap')?.classList.toggle('hidden', !studio);
+      }
       function initCurrencySelects() {
         const html = CURRENCIES.map((c) => `<option value="${c.code}">${esc(c.label)}</option>`).join('');
         if ($('tx-currency')) $('tx-currency').innerHTML = html;
@@ -465,7 +509,7 @@
         const select = $(catSelectId);
         const customInput = $(customInputId);
         if (!select) return;
-        const options = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+        const options = getCategoryList(type);
         select.innerHTML = options.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         if (preferredValue && options.includes(preferredValue)) {
           select.value = preferredValue;
@@ -485,6 +529,14 @@
       }
       function syncCategoryOptions(keepCustom = false) {
         syncCategorySelect('tx-type', 'tx-category', 'tx-custom-category', keepCustom ? $('tx-category')?.value : '');
+      }
+      function syncBatchDatalist(records) {
+        const dl = $('batch-suggestions');
+        if (!dl) return;
+        const batches = Array.from(new Set(
+          (records || []).map((r) => String(r.batch || '').trim()).filter(Boolean)
+        ));
+        dl.innerHTML = batches.map((b) => `<option value="${esc(b)}"></option>`).join('');
       }
       function normalizeFeedbackRow(x) {
         const validStatus = ['unread', 'read', 'replied'];
@@ -583,6 +635,7 @@
         localStorage.setItem(STORAGE_SESSION_KEY, key);
         if ($('tx-date') && !$('tx-date').value) $('tx-date').value = new Date().toISOString().slice(0, 10);
         if ($('tx-payer')) $('tx-payer').value = acc.name || key.split('@')[0];
+        syncStudioFieldsVisibility();
         syncCategoryOptions();
         setAuthError('');
         $('auth-screen').classList.add('hidden');
@@ -698,12 +751,15 @@
         const acc = getCurrentAccount();
         if (!acc) return;
         const isShared = activeScope === 'shared' && !!activeRoomCode;
-        $('mode-badge').textContent = acc.mode === 'studio' ? '工作室／選品團模式' : '個人／旅伴模式';
+        const studio = isStudioMode();
+        $('mode-badge').textContent = studio ? '工作室／選品團模式' : '個人／旅伴模式';
         $('ledger-title').textContent = isShared ? `共用帳本 (${activeRoomCode})` : `${acc.name} 的帳本`;
-        $('ledger-subtitle').textContent = isShared ? '多人共用對帳模式' : '個人記帳模式';
+        $('ledger-subtitle').textContent = isShared ? '多人共用對帳模式' : (studio ? '工作室／選品團對帳模式' : '個人記帳模式');
         $('stat-rate').textContent = Number(getRateToTwd(previewCurrency)).toFixed(4);
         $('month-label').textContent = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+        syncStudioFieldsVisibility();
         const records = getActiveRecords();
+        syncBatchDatalist(records);
         const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         const monthRecords = records.filter((r) => String(r.date || '').startsWith(monthPrefix));
         let expenseTwd = 0, incomeTwd = 0, splitBalance = 0;
@@ -728,12 +784,17 @@
           const twd = Math.round(toTWD(r));
           const usedRate = r.currency === 'TWD' ? 1 : (Number(r.rateSnapshot) > 0 ? Number(r.rateSnapshot) : getRateToTwd(r.currency));
           const rateInfo = r.currency !== 'TWD' ? `約 NT$ ${twd.toLocaleString()} @ ${usedRate.toFixed(4)}` : '台幣';
+          const studioBadges = (r.batch || r.paymentStatus) ? `
+            ${r.batch ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${esc(r.batch)}</span>` : ''}
+            ${r.paymentStatus ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${esc(r.paymentStatus)}</span>` : ''}
+          ` : '';
           return `
             <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <div class="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <div class="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
                   <span class="px-2 py-0.5 rounded-md text-xs ${r.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${r.type === 'income' ? '收入' : '支出'}</span>
                   <span>${esc(r.category || '其他')}</span>
+                  ${studioBadges}
                   ${r.split ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800">分帳</span>' : ''}
                 </div>
                 <div class="text-xs text-slate-500 mt-0.5">${esc(r.date)}・付款人：${esc(r.payer || '-')}${r.note ? `・${esc(r.note)}` : ''}</div>
@@ -760,8 +821,11 @@
         $('edit-tx-date').value = tx.date || new Date().toISOString().slice(0, 10);
         $('edit-tx-amount').value = tx.amount ?? '';
         $('edit-tx-payer').value = tx.payer || '';
+        $('edit-tx-batch').value = tx.batch || '';
+        $('edit-tx-payment-status').value = tx.paymentStatus || '未收款';
         $('edit-tx-split').checked = Boolean(tx.split);
         $('edit-tx-note').value = tx.note || '';
+        syncStudioFieldsVisibility();
         syncCategorySelect('edit-tx-type', 'edit-tx-category', 'edit-tx-custom-category', tx.category || '其他');
         $('edit-tx-modal').classList.remove('hidden');
       }
@@ -788,6 +852,7 @@
         const rawCat = $('edit-tx-category').value;
         const customCat = $('edit-tx-custom-category').value.trim();
         const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
+        const studio = isStudioMode();
         const next = getActiveRecords().map((r) => {
           if (String(r.id) !== String(id)) return r;
           const keepSnap = r.currency === currency && Number(r.rateSnapshot) > 0;
@@ -800,6 +865,8 @@
             date: $('edit-tx-date').value || r.date,
             category,
             payer: $('edit-tx-payer').value.trim() || acc.name,
+            batch: studio ? $('edit-tx-batch').value.trim() : (r.batch || ''),
+            paymentStatus: studio ? $('edit-tx-payment-status').value : (r.paymentStatus || ''),
             split: $('edit-tx-split').checked,
             note: $('edit-tx-note').value.trim()
           };
@@ -830,6 +897,7 @@
         const rawCat = $('tx-category').value;
         const customCat = $('tx-custom-category').value.trim();
         const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
+        const studio = isStudioMode();
         const tx = {
           id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
           type,
@@ -839,6 +907,8 @@
           date: $('tx-date').value || new Date().toISOString().slice(0, 10),
           category,
           payer: $('tx-payer').value.trim() || acc.name,
+          batch: studio ? $('tx-batch').value.trim() : '',
+          paymentStatus: studio ? $('tx-payment-status').value : '',
           split: $('tx-split').checked,
           note: $('tx-note').value.trim()
         };
@@ -877,7 +947,10 @@
         if (!acc) return;
         acc.mode = acc.mode === 'studio' ? 'personal' : 'studio';
         saveCurrentAccount(acc);
+        syncStudioFieldsVisibility();
+        syncCategoryOptions();
         renderAll();
+        showToast(acc.mode === 'studio' ? '已切換為工作室／選品團模式' : '已切換為個人／旅伴模式');
       });
       $('logout-btn')?.addEventListener('click', () => {
         localStorage.removeItem(STORAGE_SESSION_KEY);
@@ -1176,6 +1249,7 @@
       isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === '1';
       initCurrencySelects();
       syncAdminUI();
+      syncStudioFieldsVisibility();
       syncCategoryOptions();
       if (isAdminAuthenticated) {
         fetchCloudInbox({ silent: true }).then(() => {
