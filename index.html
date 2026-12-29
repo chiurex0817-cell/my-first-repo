@@ -19,7 +19,7 @@
         <div class="flex flex-wrap gap-2 text-xs">
           <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">個人／旅伴模式</span>
           <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">工作室／選品團</span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">v2026.12.29</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">v2026.12.30</span>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 pt-1">雙幣帳本登入</h1>
         <p class="text-sm text-slate-500">使用相同帳號再次登入，會自動還原上次儲存的帳本與設定。</p>
@@ -214,7 +214,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="sug-status" class="text-xs text-slate-500">送出後會直接進入開發者「意見後台」方便查看與回覆。</span>
+          <span id="sug-status" class="text-xs text-slate-500">送出後會同步到雲端並進入開發者「意見後台」。</span>
           <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 transition">送出建議</button>
         </div>
       </form>
@@ -317,11 +317,12 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-lg font-bold text-slate-900">🛠️ 意見信後台</h3>
-          <p class="text-xs text-slate-500">集中檢視所有使用者送出的意見與建議，支援已讀／已回覆標記與 JSON 匯出。</p>
+          <p class="text-xs text-slate-500">集中檢視所有使用者送出的意見與建議，支援已讀／已回覆同步與 JSON 匯出。</p>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" id="admin-refresh-btn" class="px-3 py-1.5 rounded-lg bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100">重新整理</button>
           <button type="button" id="admin-export-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 hover:bg-slate-200">匯出 JSON</button>
-          <button type="button" id="admin-clear-btn" class="px-3 py-1.5 rounded-lg bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100">清空後台</button>
+          <button type="button" id="admin-clear-btn" class="px-3 py-1.5 rounded-lg bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100">清空本機</button>
           <button type="button" id="close-admin-inbox-btn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-xs font-semibold text-white">關閉</button>
         </div>
       </div>
@@ -352,6 +353,7 @@
       const STORAGE_ADMIN_SESSION_KEY = 'dual_ledger_admin_session_v1';
       const DEVELOPER_EMAIL = 'admin@ledger.local';
       const ADMIN_CREDENTIALS = { email: 'admin@ledger.local', password: 'Admin#2026' };
+      const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxD_ofeTGJHhC-GMZ6a0bV5JB2DMIvY4WVX9eqZkZu2phBIORCOK4ZQZoy8GesqGMgVyA/exec';
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dual_ledger_sync_v1') : null;
 
       let authMode = 'login';
@@ -376,28 +378,22 @@
         showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
       }
 
-      // Normalize JPY->TWD rate to prevent fallback 1 or inverted rate bugs.
       function normalizeJpyRate(rate) {
         const r = Number(rate);
         return Number.isFinite(r) && r > 0.05 && r < 0.6 ? r : 0.22;
       }
-
       function toTWD(tx) {
         const amt = Number(tx.amount) || 0;
         if (tx.currency !== 'JPY') return amt;
-        const rate = normalizeJpyRate(tx.rateSnapshot || jpyRate);
-        return amt * rate;
+        return amt * normalizeJpyRate(tx.rateSnapshot || jpyRate);
       }
-
       function readAccounts() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '{}'); } catch { return {}; }
       }
       function writeAccounts(map) {
         localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(map));
       }
-      function getSharedKey(roomCode) {
-        return 'dual_ledger_shared_room_' + roomCode;
-      }
+      function getSharedKey(roomCode) { return 'dual_ledger_shared_room_' + roomCode; }
       function readSharedRecords(roomCode) {
         if (!roomCode) return [];
         try { return JSON.parse(localStorage.getItem(getSharedKey(roomCode)) || '[]'); } catch { return []; }
@@ -424,9 +420,7 @@
         }
         return accounts[key];
       }
-      function getCurrentAccount() {
-        return currentEmail ? (readAccounts()[currentEmail] || null) : null;
-      }
+      function getCurrentAccount() { return currentEmail ? (readAccounts()[currentEmail] || null) : null; }
       function saveCurrentAccount(acc) {
         if (!currentEmail || !acc) return;
         const accounts = readAccounts();
@@ -638,14 +632,12 @@
         const rawCat = $('tx-category').value;
         const customCat = $('tx-custom-category').value.trim();
         const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
-        const rateSnapshot = currency === 'JPY' ? normalizeJpyRate(jpyRate) : 1;
         const tx = {
           id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
           type: $('tx-type').value,
           currency,
           amount,
-          rateSnapshot,
-          amountTwd: Number((amount * rateSnapshot).toFixed(2)),
+          rateSnapshot: currency === 'JPY' ? normalizeJpyRate(jpyRate) : 1,
           date: $('tx-date').value || new Date().toISOString().slice(0, 10),
           category,
           payer: $('tx-payer').value.trim() || acc.name,
@@ -704,12 +696,7 @@
         $('link-modal').classList.remove('hidden');
       });
       $('close-link-modal-btn')?.addEventListener('click', () => $('link-modal').classList.add('hidden'));
-      $('copy-link-code-btn')?.addEventListener('click', () => {
-        const el = $('my-link-code');
-        el.select();
-        try { document.execCommand('copy'); } catch {}
-        showToast('已複製連結碼');
-      });
+      $('copy-link-code-btn')?.addEventListener('click', () => { navigator.clipboard?.writeText($('my-link-code').value); showToast('已複製連結碼'); });
       $('connect-peer-btn')?.addEventListener('click', () => {
         const code = ($('peer-link-code').value || '').trim().toUpperCase();
         const acc = getCurrentAccount();
@@ -727,7 +714,10 @@
         showToast('已儲存同步端點');
       });
 
-      // 意見信與後台
+      // 意見信 + 雲端後台同步
+      function hasCloudFeedbackApi() {
+        return Boolean(FEEDBACK_API_URL && !FEEDBACK_API_URL.includes('你的部署ID'));
+      }
       function readAdminInbox() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]'); } catch { return []; }
       }
@@ -737,8 +727,61 @@
       }
       function pushFeedbackToAdmin(item) {
         const list = readAdminInbox();
-        list.unshift({ id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6), status: 'unread', createdAt: new Date().toISOString(), ...item });
+        const record = {
+          id: item.id || (String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6)),
+          status: 'unread',
+          createdAt: item.createdAt || new Date().toISOString(),
+          ...item
+        };
+        list.unshift(record);
         writeAdminInbox(list);
+        return record;
+      }
+      async function submitFeedbackCloud(item) {
+        const record = pushFeedbackToAdmin(item);
+        if (!hasCloudFeedbackApi()) return record;
+        try {
+          await fetch(FEEDBACK_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          });
+        } catch {}
+        return record;
+      }
+      async function fetchCloudInbox() {
+        if (!hasCloudFeedbackApi()) return;
+        try {
+          const res = await fetch(FEEDBACK_API_URL);
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (!Array.isArray(remote)) return;
+
+          const local = readAdminInbox();
+          const map = new Map();
+          for (const x of [...remote, ...local]) {
+            const key = String(x.id || `${x.createdAt || ''}::${x.body || ''}`);
+            if (!map.has(key)) {
+              map.set(key, { status: 'unread', ...x });
+            }
+          }
+          const merged = [...map.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          writeAdminInbox(merged);
+        } catch {}
+      }
+      async function updateFeedbackStatusCloud(id, status) {
+        const next = readAdminInbox().map((x) => String(x.id) === String(id) ? { ...x, status } : x);
+        writeAdminInbox(next);
+        if (!hasCloudFeedbackApi()) return;
+        try {
+          await fetch(FEEDBACK_API_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'update_status', id, status })
+          });
+        } catch {}
       }
       function syncAdminUI() {
         const unread = readAdminInbox().filter((x) => x.status === 'unread').length;
@@ -746,6 +789,7 @@
         $('open-admin-inbox-btn').classList.toggle('hidden', !isAdminAuthenticated);
         $('admin-logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
       }
+
       $('suggestion-tags')?.addEventListener('click', (e) => {
         const btn = e.target.closest('.sug-tag');
         if (!btn) return;
@@ -754,30 +798,30 @@
           el.className = el === btn ? 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900' : 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
         });
       });
-      $('quick-suggestion-form')?.addEventListener('submit', (e) => {
+      $('quick-suggestion-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const body = $('sug-text').value.trim();
         if (!body) return;
-        pushFeedbackToAdmin({ source: '快捷建議', type: selectedSuggestionTag, replyEmail: $('sug-contact').value.trim(), body });
+        await submitFeedbackCloud({ source: '快捷建議', type: selectedSuggestionTag, replyEmail: $('sug-contact').value.trim(), body });
         $('sug-text').value = '';
-        $('sug-status').textContent = '已送出至開發者意見後台，感謝你的建議！';
+        $('sug-status').textContent = hasCloudFeedbackApi() ? '已同步到雲端與開發者意見後台！' : '已存本機（尚未設定 FEEDBACK_API_URL）。';
         showToast('建議已送出');
       });
       $('open-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
       $('open-feedback-from-card-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
       $('close-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.add('hidden'));
-      $('feedback-form')?.addEventListener('submit', (e) => {
+      $('feedback-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const body = $('fb-body').value.trim();
         if (!body) return;
-        pushFeedbackToAdmin({ source: '意見信', type: $('fb-type').value, replyEmail: $('fb-reply').value.trim(), body });
+        await submitFeedbackCloud({ source: '意見信', type: $('fb-type').value, replyEmail: $('fb-reply').value.trim(), body });
         $('fb-body').value = '';
         $('feedback-modal').classList.add('hidden');
         showToast('意見信已送出至後台');
       });
       $('open-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.remove('hidden'));
       $('close-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
-      $('admin-login-form')?.addEventListener('submit', (e) => {
+      $('admin-login-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = $('admin-login-email').value.trim().toLowerCase();
         const pass = $('admin-login-password').value;
@@ -788,6 +832,7 @@
           $('admin-login-modal').classList.add('hidden');
           if (!currentEmail) { ensureAccountRecord(DEVELOPER_EMAIL, '開發者', pass); enterApp(DEVELOPER_EMAIL); }
           syncAdminUI();
+          await fetchCloudInbox();
           renderAdminInbox();
           $('admin-inbox-modal').classList.remove('hidden');
           showToast('已登入開發者意見後台');
@@ -796,21 +841,22 @@
           $('admin-login-error').classList.remove('hidden');
         }
       });
+
       function renderAdminInbox() {
         const status = $('admin-filter-status').value;
         const q = ($('admin-search-input').value || '').trim().toLowerCase();
         const rows = readAdminInbox().filter((x) => {
-          if (status !== 'all' && x.status !== status) return false;
+          if (status !== 'all' && (x.status || 'unread') !== status) return false;
           if (!q) return true;
           return [x.type, x.replyEmail, x.body, x.source].some((v) => String(v || '').toLowerCase().includes(q));
         });
         $('admin-inbox-list').innerHTML = rows.length ? rows.map((x) => `
           <div class="border border-slate-200 rounded-xl p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-slate-900">[${x.source || '意見'}] ${x.type || ''}</span>
-              <span class="text-slate-400">${new Date(x.createdAt).toLocaleString()}</span>
+              <span class="font-semibold text-slate-900">[${x.source || '意見'}] ${x.type || ''}・<span class="text-indigo-600">${x.status || 'unread'}</span></span>
+              <span class="text-slate-400">${new Date(x.createdAt || Date.now()).toLocaleString()}</span>
             </div>
-            <div class="text-sm text-slate-800 whitespace-pre-wrap">${x.body}</div>
+            <div class="text-sm text-slate-800 whitespace-pre-wrap">${x.body || ''}</div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="text-slate-500">回覆信箱：${x.replyEmail || '未填寫'}</span>
               <div class="flex gap-1.5">
@@ -821,7 +867,18 @@
           </div>
         `).join('') : '<div class="text-sm text-slate-400 text-center py-8">目前沒有符合條件的意見紀錄</div>';
       }
-      $('open-admin-inbox-btn')?.addEventListener('click', () => { if (!isAdminAuthenticated) return; renderAdminInbox(); $('admin-inbox-modal').classList.remove('hidden'); });
+
+      $('open-admin-inbox-btn')?.addEventListener('click', async () => {
+        if (!isAdminAuthenticated) return;
+        await fetchCloudInbox();
+        renderAdminInbox();
+        $('admin-inbox-modal').classList.remove('hidden');
+      });
+      $('admin-refresh-btn')?.addEventListener('click', async () => {
+        await fetchCloudInbox();
+        renderAdminInbox();
+        showToast('已同步雲端意見');
+      });
       $('close-admin-inbox-btn')?.addEventListener('click', () => $('admin-inbox-modal').classList.add('hidden'));
       $('admin-logout-btn')?.addEventListener('click', () => {
         isAdminAuthenticated = false;
@@ -832,11 +889,12 @@
       });
       $('admin-filter-status')?.addEventListener('change', renderAdminInbox);
       $('admin-search-input')?.addEventListener('input', renderAdminInbox);
-      $('admin-inbox-list')?.addEventListener('click', (e) => {
+      $('admin-inbox-list')?.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-fb-status]');
         if (!btn) return;
-        writeAdminInbox(readAdminInbox().map((x) => x.id === btn.getAttribute('data-fb-id') ? { ...x, status: btn.getAttribute('data-fb-status') } : x));
+        await updateFeedbackStatusCloud(btn.getAttribute('data-fb-id'), btn.getAttribute('data-fb-status'));
         renderAdminInbox();
+        showToast('狀態已更新');
       });
       $('admin-export-btn')?.addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(readAdminInbox(), null, 2)], { type: 'application/json' });
@@ -847,7 +905,11 @@
         a.click();
         URL.revokeObjectURL(url);
       });
-      $('admin-clear-btn')?.addEventListener('click', () => { writeAdminInbox([]); renderAdminInbox(); showToast('已清空後台意見'); });
+      $('admin-clear-btn')?.addEventListener('click', () => {
+        writeAdminInbox([]);
+        renderAdminInbox();
+        showToast('已清空本機快取');
+      });
 
       isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === '1';
       syncAdminUI();
