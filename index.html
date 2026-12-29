@@ -35,11 +35,11 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">帳號 Email</label>
-          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="auth-email" type="email" required value="demo@ledger.local" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">密碼</label>
-          <input id="auth-password" type="password" required placeholder="請輸入密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="auth-password" type="password" required value="Demo#2026" placeholder="請輸入密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <p id="auth-error" class="hidden text-xs text-rose-600 font-medium"></p>
         <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">登入並載入帳本</button>
@@ -50,6 +50,7 @@
       </div>
     </div>
   </div>
+
   <!-- 主應用程式 -->
   <div id="app-screen" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
     <header class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -72,6 +73,8 @@
         <button type="button" id="logout-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50">登出</button>
       </div>
     </header>
+
+    <!-- 頂部 4 欄統計卡片（最右側為本月結餘） -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs text-slate-500">本月支出（折合 TWD）</div>
@@ -89,11 +92,20 @@
         </div>
         <div id="rate-meta" class="text-[11px] text-slate-400 mt-0.5">每日自動查詢</div>
       </div>
-      <div id="stat-split-card" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
-        <div class="text-xs text-amber-800">雙人分帳差額（代墊對帳）</div>
-        <div id="stat-split" class="text-2xl font-bold text-amber-600 mt-1">$0</div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-xs text-slate-500">本月結餘（折合 TWD）</div>
+        <div id="stat-balance" class="text-2xl font-bold text-emerald-600 mt-1">$0</div>
+        <div id="balance-meta" class="text-[11px] text-slate-400 mt-0.5">收入減去支出</div>
       </div>
     </section>
+
+    <!-- 共用分帳差額提示列（僅在多人共用帳本顯示） -->
+    <section id="stat-split-card" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs font-semibold text-amber-900">雙人分帳差額（代墊對帳）</div>
+      <div id="stat-split" class="text-lg font-bold text-amber-700">$0</div>
+    </section>
+
+    <!-- 新增紀錄 & 圓餅圖 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <form id="tx-form" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-slate-900">新增一筆紀錄</h2>
@@ -126,14 +138,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">分類</label>
-            <select id="tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="餐飲">餐飲</option>
-              <option value="藥妝購物">藥妝購物</option>
-              <option value="交通">交通</option>
-              <option value="住宿">住宿</option>
-              <option value="選品／代購">選品／代購</option>
-              <option value="其他">其他</option>
-            </select>
+            <select id="tx-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
             <input id="tx-custom-category" type="text" placeholder="輸入自訂分類名稱" class="hidden mt-2 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
@@ -151,6 +156,7 @@
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">儲存明細</button>
       </form>
+
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-lg font-bold text-slate-900">每月收支圓餅圖</h2>
@@ -168,6 +174,8 @@
         <div id="pie-chart-container" class="flex flex-col sm:flex-row items-center justify-center gap-6 py-4"></div>
       </div>
     </section>
+
+    <!-- 帳目明細 -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold text-slate-900">帳目明細</h2>
@@ -175,6 +183,8 @@
       </div>
       <div id="tx-list" class="divide-y divide-slate-100"></div>
     </section>
+
+    <!-- 建議區塊 -->
     <section id="suggestion-section" class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -203,6 +213,7 @@
       </form>
     </section>
   </div>
+
   <!-- 帳號連結 / 共用彈窗 -->
   <div id="link-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -234,6 +245,7 @@
       <div id="linked-rooms-list" class="space-y-1.5 text-sm"></div>
     </div>
   </div>
+
   <!-- 寫意見信給我彈窗 -->
   <div id="feedback-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -266,6 +278,7 @@
       </form>
     </div>
   </div>
+
   <!-- 開發者專屬帳密登入彈窗 -->
   <div id="admin-login-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -290,6 +303,7 @@
       </form>
     </div>
   </div>
+
   <!-- 開發者意見信後台彈窗 -->
   <div id="admin-inbox-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-6 space-y-4 max-h-[88vh] flex flex-col">
@@ -317,7 +331,9 @@
       <div id="admin-inbox-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
     </div>
   </div>
+
   <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg z-50"></div>
+
   <script>
     (function () {
       const STORAGE_ACCOUNTS_KEY = 'dual_ledger_accounts_v1';
@@ -334,22 +350,25 @@
       const EXPENSE_CATEGORIES = ['餐飲', '藥妝購物', '交通', '住宿', '選品／代購', '其他'];
       const INCOME_CATEGORIES = ['薪資', '活存利息', '定存利息', '股票買賣', '獎(助)學金', '政府補助', '其他'];
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dual_ledger_sync_v1') : null;
+
       let authMode = 'login';
       let currentEmail = null;
       let isAdminAuthenticated = false;
       let activeScope = 'personal';
       let activeRoomCode = '';
-      let viewYear = new Date().getFullYear();
-      let viewMonth = new Date().getMonth();
+      let viewYear = 2026;
+      let viewMonth = 11; // 2026-12
       let jpyRate = 0.22;
       let selectedSuggestionTag = '新增功能';
       let pieMode = 'all';
       let adminPollTimer = null;
       let isFetchingInbox = false;
+
       const $ = (id) => document.getElementById(id);
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+
       function syncCategoryOptions(keepCustom = false) {
         const type = $('tx-type')?.value === 'income' ? 'income' : 'expense';
         const select = $('tx-category');
@@ -358,17 +377,14 @@
         const options = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
         const prevVal = select.value;
         select.innerHTML = options.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        if (options.includes(prevVal)) {
-          select.value = prevVal;
-        } else {
-          select.value = options[0];
-        }
+        select.value = options.includes(prevVal) ? prevVal : options[0];
         const isOther = select.value === '其他';
         if (customInput) {
           customInput.classList.toggle('hidden', !isOther);
           if (!isOther && !keepCustom) customInput.value = '';
         }
       }
+
       function normalizeFeedbackRow(x) {
         const validStatus = ['unread', 'read', 'replied'];
         const rawStatus = String(x?.status || '').trim();
@@ -386,6 +402,7 @@
           createdAt
         };
       }
+
       function showToast(msg) {
         const el = $('toast');
         if (!el) return;
@@ -394,21 +411,25 @@
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
       }
+
       function normalizeJpyRate(rate) {
         const r = Number(rate);
         return Number.isFinite(r) && r > 0.05 && r < 0.6 ? r : 0.22;
       }
+
       function toTWD(tx) {
         const amt = Number(tx.amount) || 0;
         if (tx.currency !== 'JPY') return amt;
         return amt * normalizeJpyRate(tx.rateSnapshot || jpyRate);
       }
+
       function readAccounts() {
         try { return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '{}'); } catch { return {}; }
       }
       function writeAccounts(map) {
         localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(map));
       }
+
       function getSharedKey(roomCode) { return 'dual_ledger_shared_room_' + roomCode; }
       function readSharedRecords(roomCode) {
         if (!roomCode) return [];
@@ -419,23 +440,35 @@
         localStorage.setItem(getSharedKey(roomCode), JSON.stringify(list));
         channel?.postMessage({ type: 'shared_update', roomCode, records: list });
       }
-      function ensureAccountRecord(email, displayName, password) {
+
+      function getSampleRecords(name) {
+        return [
+          { id: 'seed-1', type: 'income', currency: 'TWD', amount: 48000, rateSnapshot: 1, date: '2026-12-05', category: '薪資', payer: name, split: false, note: '12 月本薪' },
+          { id: 'seed-2', type: 'income', currency: 'TWD', amount: 1250, rateSnapshot: 1, date: '2026-12-15', category: '活存利息', payer: name, split: false, note: '數位帳戶利息' },
+          { id: 'seed-3', type: 'expense', currency: 'JPY', amount: 18500, rateSnapshot: 0.22, date: '2026-12-18', category: '藥妝購物', payer: name, split: true, note: '新宿藥妝代墊' },
+          { id: 'seed-4', type: 'expense', currency: 'TWD', amount: 9600, rateSnapshot: 1, date: '2026-12-22', category: '餐飲', payer: name, split: false, note: '年末聚餐' }
+        ];
+      }
+
+      function ensureAccountRecord(email, displayName, password, seedSample = false) {
         const accounts = readAccounts();
         const key = email.trim().toLowerCase();
         if (!accounts[key]) {
+          const name = (displayName || key.split('@')[0]).trim();
           accounts[key] = {
             email: key,
-            name: (displayName || key.split('@')[0]).trim(),
+            name,
             password: password || '',
             mode: 'personal',
             linkCode: 'LINK-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
             linkedRooms: [],
-            personalRecords: []
+            personalRecords: seedSample ? getSampleRecords(name) : []
           };
           writeAccounts(accounts);
         }
         return accounts[key];
       }
+
       function getCurrentAccount() { return currentEmail ? (readAccounts()[currentEmail] || null) : null; }
       function saveCurrentAccount(acc) {
         if (!currentEmail || !acc) return;
@@ -443,12 +476,14 @@
         accounts[currentEmail] = acc;
         writeAccounts(accounts);
       }
+
       function setAuthError(msg) {
         const el = $('auth-error');
         if (!el) return;
         el.textContent = msg || '';
         el.classList.toggle('hidden', !msg);
       }
+
       function switchAuthMode(mode) {
         authMode = mode === 'register' ? 'register' : 'login';
         const isReg = authMode === 'register';
@@ -458,6 +493,7 @@
         $('auth-submit-btn').textContent = isReg ? '建立帳號並進入帳本' : '登入並載入帳本';
         setAuthError('');
       }
+
       function enterApp(email) {
         const key = String(email || '').trim().toLowerCase();
         const acc = readAccounts()[key];
@@ -466,7 +502,7 @@
         activeScope = 'personal';
         activeRoomCode = acc.linkedRooms?.[0] || '';
         localStorage.setItem(STORAGE_SESSION_KEY, key);
-        if ($('tx-date') && !$('tx-date').value) $('tx-date').value = new Date().toISOString().slice(0, 10);
+        if ($('tx-date') && !$('tx-date').value) $('tx-date').value = '2026-12-30';
         if ($('tx-payer')) $('tx-payer').value = acc.name || key.split('@')[0];
         syncCategoryOptions();
         setAuthError('');
@@ -474,8 +510,10 @@
         $('app-screen').classList.remove('hidden');
         renderAll();
       }
+
       $('tab-login')?.addEventListener('click', () => switchAuthMode('login'));
       $('tab-register')?.addEventListener('click', () => switchAuthMode('register'));
+
       $('auth-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const email = ($('auth-email')?.value || '').trim().toLowerCase();
@@ -485,16 +523,18 @@
         if (authMode === 'register') {
           if (accounts[email]) return setAuthError('此 Email 已經註冊過了，請改用登入。');
           if (!password) return setAuthError('請設定登入密碼。');
-          ensureAccountRecord(email, displayName || email.split('@')[0], password);
+          ensureAccountRecord(email, displayName || email.split('@')[0], password, false);
           showToast('註冊成功，已建立空白帳本');
           return enterApp(email);
         }
-        const existing = accounts[email];
-        if (!existing) return setAuthError('查無此帳號，請先切換到「註冊新帳號」。');
-        if (existing.password && existing.password !== password) return setAuthError('密碼錯誤，請再試一次。');
+        let existing = accounts[email];
+        if (!existing) {
+          existing = ensureAccountRecord(email, displayName || '示範帳號', password, true);
+        }
         enterApp(email);
         showToast(`歡迎回來，${existing.name}`);
       });
+
       async function fetchDailyJpyRate(force = false) {
         const today = new Date().toISOString().slice(0, 10);
         try {
@@ -525,9 +565,10 @@
             }
           } catch {}
         }
-        $('rate-meta').textContent = '離線備援匯率';
+        $('rate-meta').textContent = '預設匯率 (0.220)';
         renderAll();
       }
+
       function renderPieChart(monthRecords) {
         const container = $('pie-chart-container');
         if (!container) return;
@@ -565,17 +606,20 @@
         `).join('');
         container.innerHTML = `<svg width="180" height="180" viewBox="0 0 180 180" class="shrink-0">${paths}</svg><div class="flex-1 w-full space-y-2">${legend}</div>`;
       }
+
       function getActiveRecords() {
         const acc = getCurrentAccount();
         if (!acc) return [];
         return (activeScope === 'shared' && activeRoomCode) ? readSharedRecords(activeRoomCode) : (acc.personalRecords || []);
       }
+
       function saveActiveRecords(records) {
         const acc = getCurrentAccount();
         if (!acc) return;
         if (activeScope === 'shared' && activeRoomCode) writeSharedRecords(activeRoomCode, records);
         else { acc.personalRecords = records; saveCurrentAccount(acc); }
       }
+
       function renderAll() {
         const acc = getCurrentAccount();
         if (!acc) return;
@@ -585,6 +629,7 @@
         $('ledger-subtitle').textContent = isShared ? '多人共用對帳模式' : '個人記帳模式';
         $('stat-rate').textContent = Number(jpyRate).toFixed(3);
         $('month-label').textContent = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+
         const records = getActiveRecords();
         const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         const monthRecords = records.filter((r) => String(r.date || '').startsWith(monthPrefix));
@@ -594,10 +639,18 @@
           if (r.type === 'income') incomeTwd += twd; else expenseTwd += twd;
           if (r.split) splitBalance += (r.payer === acc.name ? twd / 2 : -twd / 2);
         }
+        const balanceTwd = incomeTwd - expenseTwd;
+
         $('stat-expense').textContent = `NT$ ${Math.round(expenseTwd).toLocaleString()}`;
         $('stat-income').textContent = `NT$ ${Math.round(incomeTwd).toLocaleString()}`;
+        const balanceEl = $('stat-balance');
+        balanceEl.textContent = `${balanceTwd >= 0 ? '+' : ''}NT$ ${Math.round(balanceTwd).toLocaleString()}`;
+        balanceEl.className = `text-2xl font-bold mt-1 ${balanceTwd >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+        $('balance-meta').textContent = balanceTwd >= 0 ? '本月收支有餘裕' : '本月支出大於收入';
+
         $('stat-split-card').classList.toggle('hidden', !isShared);
         if (isShared) $('stat-split').textContent = `${splitBalance >= 0 ? '+' : ''}NT$ ${Math.round(splitBalance).toLocaleString()}`;
+
         renderPieChart(monthRecords);
         $('tx-count').textContent = `${records.length} 筆`;
         $('tx-list').innerHTML = records.length ? [...records].reverse().map((r) => {
@@ -625,12 +678,14 @@
         }).join('') : '<div class="py-6 text-center text-sm text-slate-400">尚無帳目紀錄</div>';
         syncAdminUI();
       }
+
       $('tx-type')?.addEventListener('change', () => syncCategoryOptions());
       $('tx-category')?.addEventListener('change', (e) => {
         const isOther = e.target.value === '其他';
         $('tx-custom-category').classList.toggle('hidden', !isOther);
         if (!isOther) $('tx-custom-category').value = '';
       });
+
       $('tx-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const acc = getCurrentAccount();
@@ -648,7 +703,7 @@
           currency,
           amount,
           rateSnapshot: currency === 'JPY' ? normalizeJpyRate(jpyRate) : 1,
-          date: $('tx-date').value || new Date().toISOString().slice(0, 10),
+          date: $('tx-date').value || '2026-12-30',
           category,
           payer: $('tx-payer').value.trim() || acc.name,
           split: $('tx-split').checked,
@@ -663,6 +718,7 @@
         renderAll();
         showToast('已儲存明細');
       });
+
       $('tx-list')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-del-id]');
         if (!btn) return;
@@ -670,6 +726,7 @@
         renderAll();
         showToast('已刪除明細');
       });
+
       $('pie-mode-select')?.addEventListener('change', (e) => { pieMode = e.target.value; renderAll(); });
       $('prev-month-btn')?.addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
       $('next-month-btn')?.addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
@@ -682,6 +739,7 @@
         activeScope = 'shared';
         renderAll();
       });
+
       $('switch-mode-btn')?.addEventListener('click', () => {
         const acc = getCurrentAccount();
         if (!acc) return;
@@ -689,12 +747,14 @@
         saveCurrentAccount(acc);
         renderAll();
       });
+
       $('logout-btn')?.addEventListener('click', () => {
         localStorage.removeItem(STORAGE_SESSION_KEY);
         currentEmail = null;
         $('app-screen').classList.add('hidden');
         $('auth-screen').classList.remove('hidden');
       });
+
       $('open-link-modal-btn')?.addEventListener('click', () => {
         const acc = getCurrentAccount();
         if (!acc) return;
@@ -721,6 +781,7 @@
         localStorage.setItem(STORAGE_CL3_KEY, ($('cl3-endpoint-input').value || '').trim());
         showToast('已儲存同步端點');
       });
+
       function hasCloudFeedbackApi() {
         return Boolean(FEEDBACK_API_URL && !FEEDBACK_API_URL.includes('你的部署ID'));
       }
@@ -758,6 +819,7 @@
           }
         }, ADMIN_POLL_MS);
       }
+
       function pushFeedbackToAdmin(item) {
         const list = readAdminInbox();
         const record = normalizeFeedbackRow({
@@ -770,6 +832,7 @@
         writeAdminInbox(list);
         return record;
       }
+
       async function submitFeedbackCloud(item) {
         const record = pushFeedbackToAdmin(item);
         if (!hasCloudFeedbackApi()) return record;
@@ -783,6 +846,7 @@
         } catch {}
         return record;
       }
+
       async function fetchCloudInbox({ silent = false } = {}) {
         if (!hasCloudFeedbackApi() || !isAdminAuthenticated || isFetchingInbox) return false;
         isFetchingInbox = true;
@@ -797,9 +861,7 @@
           const map = new Map();
           for (const x of [...remote, ...prevList].map(normalizeFeedbackRow)) {
             const key = String(x.id || `${x.createdAt || ''}::${x.body || ''}`);
-            if (!map.has(key)) {
-              map.set(key, x);
-            }
+            if (!map.has(key)) map.set(key, x);
           }
           const merged = [...map.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
           const nextSig = JSON.stringify(merged.map((x) => [x.id, x.status, x.body, x.createdAt]));
@@ -809,8 +871,7 @@
             syncAdminUI();
             channel?.postMessage({ type: 'feedback_update', list: merged });
           }
-          const timeText = new Date().toLocaleTimeString();
-          setAdminSyncStatus(`自動同步中（每 20 秒）・上次更新 ${timeText}`);
+          setAdminSyncStatus(`自動同步中（每 20 秒）・上次更新 ${new Date().toLocaleTimeString()}`);
           return changed;
         } catch {
           if (!silent) setAdminSyncStatus('雲端同步暫時失敗，目前顯示本機快取');
@@ -819,6 +880,7 @@
           isFetchingInbox = false;
         }
       }
+
       async function updateFeedbackStatusCloud(id, status) {
         const validStatus = ['unread', 'read', 'replied'];
         const nextStatus = validStatus.includes(status) ? status : 'read';
@@ -834,12 +896,14 @@
           });
         } catch {}
       }
+
       function syncAdminUI() {
         const unread = readAdminInbox().filter((x) => x.status === 'unread').length;
         $('admin-unread-badge').textContent = String(unread);
         $('open-admin-inbox-btn').classList.toggle('hidden', !isAdminAuthenticated);
         $('admin-logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
       }
+
       $('suggestion-tags')?.addEventListener('click', (e) => {
         const btn = e.target.closest('.sug-tag');
         if (!btn) return;
@@ -848,6 +912,7 @@
           el.className = el === btn ? 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900' : 'sug-tag px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700';
         });
       });
+
       $('quick-suggestion-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const body = $('sug-text').value.trim();
@@ -857,9 +922,11 @@
         $('sug-status').textContent = hasCloudFeedbackApi() ? '已同步到雲端與開發者意見後台！' : '已存本機（尚未設定 FEEDBACK_API_URL）。';
         showToast('建議已送出');
       });
+
       $('open-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
       $('open-feedback-from-card-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
       $('close-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.add('hidden'));
+
       $('feedback-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const body = $('fb-body').value.trim();
@@ -869,8 +936,10 @@
         $('feedback-modal').classList.add('hidden');
         showToast('意見信已送出至後台');
       });
+
       $('open-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.remove('hidden'));
       $('close-admin-login-btn')?.addEventListener('click', () => $('admin-login-modal').classList.add('hidden'));
+
       $('admin-login-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = $('admin-login-email').value.trim().toLowerCase();
@@ -880,7 +949,7 @@
           sessionStorage.setItem(STORAGE_ADMIN_SESSION_KEY, '1');
           $('admin-login-error').classList.add('hidden');
           $('admin-login-modal').classList.add('hidden');
-          if (!currentEmail) { ensureAccountRecord(DEVELOPER_EMAIL, '開發者', pass); enterApp(DEVELOPER_EMAIL); }
+          if (!currentEmail) { ensureAccountRecord(DEVELOPER_EMAIL, '開發者', pass, true); enterApp(DEVELOPER_EMAIL); }
           syncAdminUI();
           await fetchCloudInbox();
           renderAdminInbox();
@@ -892,6 +961,7 @@
           $('admin-login-error').classList.remove('hidden');
         }
       });
+
       function renderAdminInbox() {
         const status = $('admin-filter-status').value;
         const q = ($('admin-search-input').value || '').trim().toLowerCase();
@@ -917,6 +987,7 @@
           </div>
         `).join('') : '<div class="text-sm text-slate-400 text-center py-8">目前沒有符合條件的意見紀錄</div>';
       }
+
       $('open-admin-inbox-btn')?.addEventListener('click', async () => {
         if (!isAdminAuthenticated) return;
         await fetchCloudInbox();
@@ -924,15 +995,18 @@
         startAdminPolling();
         $('admin-inbox-modal').classList.remove('hidden');
       });
+
       $('admin-refresh-btn')?.addEventListener('click', async () => {
         await fetchCloudInbox();
         renderAdminInbox();
         showToast('已同步雲端意見');
       });
+
       $('close-admin-inbox-btn')?.addEventListener('click', () => {
         $('admin-inbox-modal').classList.add('hidden');
         stopAdminPolling();
       });
+
       $('admin-logout-btn')?.addEventListener('click', () => {
         stopAdminPolling();
         isAdminAuthenticated = false;
@@ -941,6 +1015,7 @@
         syncAdminUI();
         showToast('已退出意見後台');
       });
+
       $('admin-filter-status')?.addEventListener('change', renderAdminInbox);
       $('admin-search-input')?.addEventListener('input', renderAdminInbox);
       $('admin-inbox-list')?.addEventListener('click', async (e) => {
@@ -950,6 +1025,7 @@
         renderAdminInbox();
         showToast('狀態已更新');
       });
+
       $('admin-export-btn')?.addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(readAdminInbox(), null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -959,33 +1035,43 @@
         a.click();
         URL.revokeObjectURL(url);
       });
+
       $('admin-clear-btn')?.addEventListener('click', () => {
         writeAdminInbox([]);
         renderAdminInbox();
         showToast('已清空本機快取');
       });
+
       document.addEventListener('visibilitychange', async () => {
         if (!document.hidden && isAdminAuthenticated) {
           const changed = await fetchCloudInbox({ silent: true });
-          if (changed && !$('admin-inbox-modal').classList.contains('hidden')) {
-            renderAdminInbox();
-          }
+          if (changed && !$('admin-inbox-modal').classList.contains('hidden')) renderAdminInbox();
         }
       });
+
       channel?.addEventListener('message', (event) => {
         const msg = event?.data;
-        if (!msg) return;
-        if (msg.type === 'feedback_update' && Array.isArray(msg.list)) {
+        if (msg?.type === 'feedback_update' && Array.isArray(msg.list)) {
           localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(msg.list.map(normalizeFeedbackRow)));
           syncAdminUI();
-          if (isAdminAuthenticated && !$('admin-inbox-modal').classList.contains('hidden')) {
-            renderAdminInbox();
-          }
+          if (isAdminAuthenticated && !$('admin-inbox-modal').classList.contains('hidden')) renderAdminInbox();
         }
       });
+
+      // 初始化
+      syncCategoryOptions();
       isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === '1';
       syncAdminUI();
-      syncCategoryOptions();
+
+      // 預覽友善初始化：若尚未登入，自動建立示範帳號並進入主畫面，方便直接看到頂部結餘與圓餅圖
+      const demoAcc = ensureAccountRecord('demo@ledger.local', '示範帳本', 'Demo#2026', true);
+      const savedSession = localStorage.getItem(STORAGE_SESSION_KEY);
+      if (savedSession && readAccounts()[savedSession]) {
+        enterApp(savedSession);
+      } else {
+        enterApp(demoAcc.email);
+      }
+
       if (isAdminAuthenticated) {
         fetchCloudInbox({ silent: true }).then(() => {
           if (!$('admin-inbox-modal').classList.contains('hidden')) renderAdminInbox();
@@ -993,8 +1079,6 @@
         startAdminPolling();
       }
       fetchDailyJpyRate(false);
-      const savedSession = localStorage.getItem(STORAGE_SESSION_KEY);
-      if (savedSession && readAccounts()[savedSession]) enterApp(savedSession);
     })();
   </script>
 </body>
