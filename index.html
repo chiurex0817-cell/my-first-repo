@@ -146,7 +146,7 @@
         <p class="text-xs text-slate-500">區間總收入 (TWD)</p>
         <p id="stat-income" class="mt-1 text-2xl font-extrabold text-emerald-600 tabular-nums">$0</p>
       </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div id="stat-split-card" class="hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <p class="text-xs text-slate-500">雙人分帳差額（代墊對帳）</p>
         <p id="stat-split" class="mt-1 text-2xl font-extrabold text-amber-600 tabular-nums">$0</p>
       </div>
@@ -297,10 +297,17 @@
               日期
               <input id="tx-date" type="date" required class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
             </label>
-            <label class="text-xs font-medium text-slate-600">
-              匯率快照 (1 JPY = ? TWD)
-              <input id="tx-rate" type="number" min="0.001" step="0.001" value="0.215" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
-            </label>
+            <div class="text-xs font-medium text-slate-600">
+              <div class="flex items-center justify-between gap-1">
+                <span>每日自動匯率 (1 JPY → TWD)</span>
+                <button type="button" id="refresh-fx-btn" class="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">更新</button>
+              </div>
+              <div class="mt-1 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                <span id="tx-rate-display" class="font-bold text-slate-800 tabular-nums">查詢中...</span>
+                <span id="fx-updated-label" class="text-[11px] text-slate-400">每日自動</span>
+              </div>
+              <input id="tx-rate" type="hidden" value="0.215" />
+            </div>
           </div>
           <div class="grid grid-cols-3 gap-3">
             <label class="text-xs font-medium text-slate-600">
@@ -359,10 +366,15 @@
 
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-6">
         <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">每日支出趨勢圖 (SVG)</h2>
+          <h2 class="text-base font-bold text-slate-900">每月支出圓餅圖 (SVG)</h2>
           <span id="chart-tier-note" class="text-xs text-slate-500">基礎視圖</span>
         </div>
-        <svg id="trend-svg" viewBox="0 0 520 190" class="w-full rounded-xl bg-slate-50 p-2"></svg>
+        <div class="grid grid-cols-1 items-center gap-4 rounded-xl bg-slate-50 p-3 sm:grid-cols-12">
+          <svg id="trend-svg" viewBox="0 0 220 220" class="mx-auto h-48 w-48 sm:col-span-6"></svg>
+          <ul id="pie-legend" class="space-y-1.5 text-xs text-slate-600 sm:col-span-6">
+            <li class="text-slate-400">本月尚無支出紀錄</li>
+          </ul>
+        </div>
       </div>
     </section>
   </main>
@@ -475,6 +487,7 @@
       const STORAGE_KEY = 'dual_mode_saas_backup_v1';
       const ACCOUNTS_KEY = 'dual_mode_saas_accounts_v1';
       const SYNC_CHANNEL_NAME = 'dual_mode_ledger_sync_v1';
+      const FX_CACHE_KEY = 'dual_mode_jpy_twd_daily_fx_v1';
       const SAMPLE_RECORDS = [
         { id: 'sample_1', date: '2026-12-20', type: 'expense', currency: 'JPY', amount: 14500, rateSnapshot: 0.215, category: '購物', payer: '範例帳號', shared: true, note: '藥妝店採買（範例）', isSample: true },
         { id: 'sample_2', date: '2026-12-22', type: 'expense', currency: 'JPY', amount: 4800, rateSnapshot: 0.212, category: '餐飲', payer: 'Yuki', shared: true, note: '拉麵分帳（範例）', isSample: true },
@@ -494,6 +507,9 @@
       let records = [];
       let auditLogs = [];
       let calendarDate = new Date(2026, 11, 1);
+      let latestJpyToTwdRate = 0.215;
+      let latestFxDate = '';
+      let latestFxSource = '預設備援';
       const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
 
       const $ = (id) => document.getElementById(id);
@@ -504,8 +520,89 @@
         return el;
       };
 
-      function normalizeAccountKey(email) {
-        return String(email || '').trim().toLowerCase();
+      function getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function applyFxRateToUI() {
+        const rateNum = Number(latestJpyToTwdRate) || 0.215;
+        if ($('tx-rate')) $('tx-rate').value = String(rateNum);
+        if ($('tx-rate-display')) $('tx-rate-display').textContent = `${rateNum.toFixed(4)} TWD`;
+        if ($('fx-updated-label')) {
+          $('fx-updated-label').textContent = latestFxDate ? `${latestFxDate} • ${latestFxSource}` : latestFxSource;
+        }
+      }
+
+      async function fetchDailyJpyRate(forceRefresh = false) {
+        const today = getTodayKey();
+        try {
+          const cached = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+          if (!forceRefresh && cached && cached.date === today && Number(cached.rate) > 0) {
+            latestJpyToTwdRate = Number(cached.rate);
+            latestFxDate = cached.date;
+            latestFxSource = cached.source || '今日快取';
+            applyFxRateToUI();
+            return latestJpyToTwdRate;
+          }
+        } catch (_e) {}
+
+        if ($('tx-rate-display')) $('tx-rate-display').textContent = '查詢中...';
+
+        const endpoints = [
+          {
+            name: 'Frankfurter',
+            url: 'https://api.frankfurter.app/latest?from=JPY&to=TWD',
+            parse: (d) => Number(d?.rates?.TWD),
+          },
+          {
+            name: 'OpenER-API',
+            url: 'https://open.er-api.com/v6/latest/JPY',
+            parse: (d) => Number(d?.rates?.TWD),
+          },
+        ];
+
+        for (const ep of endpoints) {
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 5000);
+            const res = await fetch(ep.url, { signal: ctrl.signal, cache: 'no-store' });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const rate = ep.parse(data);
+            if (Number.isFinite(rate) && rate > 0.05 && rate < 1.5) {
+              latestJpyToTwdRate = Number(rate.toFixed(4));
+              latestFxDate = today;
+              latestFxSource = ep.name;
+              try {
+                localStorage.setItem(FX_CACHE_KEY, JSON.stringify({
+                  date: today,
+                  rate: latestJpyToTwdRate,
+                  source: ep.name,
+                  fetchedAt: Date.now(),
+                }));
+              } catch (_e) {}
+              applyFxRateToUI();
+              return latestJpyToTwdRate;
+            }
+          } catch (_e) {}
+        }
+
+        // 若離線或 API 皆失敗，沿用上一筆快取或預設值
+        try {
+          const fallback = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+          if (fallback && Number(fallback.rate) > 0) {
+            latestJpyToTwdRate = Number(fallback.rate);
+            latestFxDate = fallback.date || '';
+            latestFxSource = '歷史快取';
+          }
+        } catch (_e) {}
+        applyFxRateToUI();
+        return latestJpyToTwdRate;
       }
 
       function loadAccountsStore() {
@@ -521,6 +618,10 @@
         try {
           localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(store));
         } catch (_e) {}
+      }
+
+      function normalizeAccountKey(email) {
+        return String(email || '').trim().toLowerCase();
       }
 
       function buildAccountSnapshot() {
@@ -832,6 +933,91 @@
         }).join('');
       }
 
+      function renderTrendSVG(filtered) {
+        const svg = $('trend-svg');
+        const legendEl = $('pie-legend');
+        if (!svg) return;
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+        const monthLabel = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const categoryTotals = {};
+        let totalExp = 0;
+
+        filtered.forEach((r) => {
+          if (r.type !== 'expense') return;
+          const d = new Date(r.date);
+          if (d.getFullYear() === year && d.getMonth() === month) {
+            const val = toTWD(r);
+            const cat = (r.category || '其他').trim();
+            categoryTotals[cat] = (categoryTotals[cat] || 0) + val;
+            totalExp += val;
+          }
+        });
+
+        const isPro = subscriptions[selectedMode] === 'pro';
+        if ($('chart-tier-note')) {
+          $('chart-tier-note').textContent = isPro
+            ? `進階視圖 • ${monthLabel} 合計 $${Math.round(totalExp).toLocaleString()}`
+            : `${monthLabel} 基礎視圖`;
+        }
+
+        const entries = Object.entries(categoryTotals).sort((a, b) => b[1] - a[1]);
+        if (!entries.length || totalExp <= 0) {
+          svg.innerHTML = `
+            <circle cx="110" cy="110" r="82" fill="none" stroke="#e2e8f0" stroke-width="24" />
+            <text x="110" y="106" text-anchor="middle" fill="#64748b" font-size="12" font-family="Noto Sans TC, sans-serif">${monthLabel}</text>
+            <text x="110" y="124" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Noto Sans TC, sans-serif">尚無支出</text>
+          `;
+          if (legendEl) legendEl.innerHTML = '<li class="text-slate-400">本月尚無支出紀錄</li>';
+          return;
+        }
+
+        const palette = ['#4f46e5', '#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6', '#64748b'];
+        const cx = 110;
+        const cy = 110;
+        const radius = 84;
+        let startAngle = -Math.PI / 2;
+
+        const slices = entries.map(([cat, val], idx) => {
+          const frac = val / totalExp;
+          const angle = frac * Math.PI * 2;
+          const endAngle = startAngle + angle;
+          const largeArc = angle > Math.PI ? 1 : 0;
+          const x1 = cx + radius * Math.cos(startAngle);
+          const y1 = cy + radius * Math.sin(startAngle);
+          const x2 = cx + radius * Math.cos(endAngle);
+          const y2 = cy + radius * Math.sin(endAngle);
+          const color = palette[idx % palette.length];
+          const pct = (frac * 100).toFixed(1);
+
+          const path = entries.length === 1
+            ? `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}"><title>${cat}：$${Math.round(val).toLocaleString()} TWD (${pct}%)</title></circle>`
+            : `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${color}" stroke="#ffffff" stroke-width="1.5"><title>${cat}：$${Math.round(val).toLocaleString()} TWD (${pct}%)</title></path>`;
+
+          startAngle = endAngle;
+          return { path, cat, val, color, pct };
+        });
+
+        svg.innerHTML = `
+          ${slices.map((s) => s.path).join('')}
+          <circle cx="${cx}" cy="${cy}" r="40" fill="#f8fafc" />
+          <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#64748b" font-size="10">${monthLabel}</text>
+          <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">$${Math.round(totalExp).toLocaleString()}</text>
+        `;
+
+        if (legendEl) {
+          legendEl.innerHTML = slices.map((s) => `
+            <li class="flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2 truncate">
+                <span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background:${s.color}"></span>
+                <span class="truncate font-medium text-slate-700">${s.cat}</span>
+              </span>
+              <span class="shrink-0 tabular-nums text-slate-500">$${Math.round(s.val).toLocaleString()} (${s.pct}%)</span>
+            </li>
+          `).join('');
+        }
+      }
+
       function renderAll() {
         const filtered = getFilteredRecords();
         const ownerName = currentUser?.name || currentUser?.email?.split('@')[0] || '我';
@@ -855,7 +1041,9 @@
 
         const exp = filtered.filter((r) => r.type === 'expense').reduce((s, r) => s + toTWD(r), 0);
         const inc = filtered.filter((r) => r.type === 'income').reduce((s, r) => s + toTWD(r), 0);
+        const hasSplit = (ledgerScope === 'shared' && Boolean(activeSharedCode)) || filtered.some((r) => Boolean(r.shared));
         const split = filtered.reduce((s, r) => s + (r.shared ? toTWD(r) * (r.type === 'expense' ? -0.5 : 0.5) : 0), 0);
+        $('stat-split-card')?.classList.toggle('hidden', !hasSplit);
         if ($('stat-expense')) $('stat-expense').textContent = `$${Math.round(exp).toLocaleString()}`;
         if ($('stat-income')) $('stat-income').textContent = `$${Math.round(inc).toLocaleString()}`;
         if ($('stat-split')) $('stat-split').textContent = `${split >= 0 ? '+' : '-'}$${Math.round(Math.abs(split)).toLocaleString()}`;
@@ -922,21 +1110,22 @@
         }
 
         renderCalendar(filtered);
+        renderTrendSVG(filtered);
         renderLinkedRooms();
       }
-
-      bind('tx-form', 'submit', (e) => {
+      bind('tx-form', 'submit', async (e) => {
         e.preventDefault();
         const amount = Number($('tx-amount')?.value);
         if (!Number.isFinite(amount) || amount <= 0) return;
         const currency = $('tx-currency')?.value || 'JPY';
+        const autoRate = currency === 'JPY' ? await fetchDailyJpyRate(false) : 1;
         const tx = {
           id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           date: $('tx-date')?.value || new Date().toISOString().slice(0, 10),
           type: $('tx-type')?.value || 'expense',
           currency,
           amount,
-          rateSnapshot: currency === 'JPY' ? (Number($('tx-rate')?.value) || 0.215) : 1,
+          rateSnapshot: currency === 'JPY' ? autoRate : 1,
           category: ($('tx-category')?.value || '購物').trim(),
           payer: ($('tx-payer')?.value || currentUser?.name || '自己').trim(),
           shared: Boolean($('tx-shared')?.checked),
@@ -1087,10 +1276,16 @@
 
       bind('prev-month-btn', 'click', () => { calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1); renderAll(); });
       bind('next-month-btn', 'click', () => { calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1); renderAll(); });
+      bind('refresh-fx-btn', 'click', async () => {
+        await fetchDailyJpyRate(true);
+        showToast(`已更新今日 JPY 匯率：${latestJpyToTwdRate.toFixed(4)} TWD`);
+      });
       ['filter-search', 'filter-from', 'filter-to', 'card-fee-input', 'sku-price-input'].forEach((id) => {
         bind(id, 'input', renderAll);
         bind(id, 'change', renderAll);
       });
+
+      fetchDailyJpyRate(false);
 
       window.addEventListener('error', (ev) => {
         const banner = $('fatal-banner');
