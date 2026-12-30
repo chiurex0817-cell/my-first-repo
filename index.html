@@ -46,16 +46,66 @@
           <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">密碼</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600">密碼</label>
+            <button type="button" id="forgot-password-btn" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 underline underline-offset-2">忘記密碼？</button>
+          </div>
           <input id="auth-password" type="password" required minlength="6" placeholder="至少 6 位密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <p id="auth-error" class="hidden text-xs text-rose-600 font-medium"></p>
+        <p id="auth-info" class="hidden text-xs text-emerald-700 font-medium"></p>
         <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">登入並載入帳本</button>
       </form>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
         <span>Supabase Auth + RLS 加密同步</span>
         <button type="button" id="open-admin-login-btn" class="hover:text-slate-700 underline underline-offset-2">開發者後台登入</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 忘記密碼寄信彈窗 -->
+  <div id="forgot-password-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">忘記密碼</h3>
+          <p class="text-xs text-slate-500">輸入註冊時的 Email，系統會寄送重設密碼連結。</p>
+        </div>
+        <button type="button" id="close-forgot-password-btn" class="px-3 py-1 rounded-lg bg-slate-100 text-sm font-semibold">關閉</button>
+      </div>
+      <form id="forgot-password-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">帳號 Email</label>
+          <input id="reset-email-input" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <p id="forgot-password-msg" class="hidden text-xs font-medium"></p>
+        <button type="submit" id="send-reset-email-btn" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">寄送重設密碼信</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 重設新密碼彈窗（點信件連結回來後開啟） -->
+  <div id="update-password-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">設定新密碼</h3>
+          <p class="text-xs text-slate-500">已驗證重設連結，請輸入至少 6 位的新密碼。</p>
+        </div>
+        <button type="button" id="close-update-password-btn" class="px-3 py-1 rounded-lg bg-slate-100 text-sm font-semibold">關閉</button>
+      </div>
+      <form id="update-password-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">新密碼</label>
+          <input id="new-password-input" type="password" required minlength="6" placeholder="至少 6 位密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">再次確認新密碼</label>
+          <input id="confirm-password-input" type="password" required minlength="6" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <p id="update-password-msg" class="hidden text-xs font-medium"></p>
+        <button type="submit" id="save-new-password-btn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">更新密碼並重新登入</button>
+      </form>
     </div>
   </div>
 
@@ -485,6 +535,7 @@
       let activeScope = 'personal';
       let activeRoomCode = '';
       let isAdminAuthenticated = false;
+      let isPasswordRecoveryMode = false;
       let viewYear = new Date().getFullYear();
       let viewMonth = new Date().getMonth();
       let ratesToTwd = { ...DEFAULT_RATES_TO_TWD };
@@ -578,6 +629,12 @@
         el.textContent = msg || '';
         el.classList.toggle('hidden', !msg);
       }
+      function setAuthInfo(msg) {
+        const el = $('auth-info');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.classList.toggle('hidden', !msg);
+      }
       function switchAuthMode(mode) {
         authMode = mode === 'register' ? 'register' : 'login';
         const isReg = authMode === 'register';
@@ -586,7 +643,95 @@
         $('register-name-wrap').classList.toggle('hidden', !isReg);
         $('auth-submit-btn').textContent = isReg ? '註冊並建立雲端帳本' : '登入並載入帳本';
         setAuthError('');
+        setAuthInfo('');
       }
+
+      // 忘記密碼流程
+      function setForgotMsg(msg, isError = false) {
+        const el = $('forgot-password-msg');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = isError ? 'text-xs font-medium text-rose-600' : 'text-xs font-medium text-emerald-700';
+        el.classList.toggle('hidden', !msg);
+      }
+      function openForgotModal() {
+        const currentEmail = ($('auth-email')?.value || '').trim();
+        if ($('reset-email-input')) $('reset-email-input').value = currentEmail;
+        setForgotMsg('');
+        $('forgot-password-modal')?.classList.remove('hidden');
+      }
+      function closeForgotModal() {
+        $('forgot-password-modal')?.classList.add('hidden');
+      }
+      $('forgot-password-btn')?.addEventListener('click', openForgotModal);
+      $('close-forgot-password-btn')?.addEventListener('click', closeForgotModal);
+
+      $('forgot-password-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!sb) return setForgotMsg('Supabase SDK 未載入', true);
+        const email = ($('reset-email-input')?.value || '').trim().toLowerCase();
+        if (!email) return setForgotMsg('請先輸入 Email', true);
+        const btn = $('send-reset-email-btn');
+        btn.disabled = true;
+        setForgotMsg('');
+        try {
+          const redirectTo = window.location.origin + window.location.pathname;
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+          if (error) return setForgotMsg('寄送失敗：' + error.message, true);
+          setForgotMsg('重設密碼信已寄出，請至信箱（含垃圾郵件匣）點擊連結完成重設。');
+          setAuthInfo(`已寄送重設密碼信至 ${email}`);
+          showToast('重設密碼信已寄出');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 重設密碼彈窗流程
+      function setUpdatePassMsg(msg, isError = false) {
+        const el = $('update-password-msg');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.className = isError ? 'text-xs font-medium text-rose-600' : 'text-xs font-medium text-emerald-700';
+        el.classList.toggle('hidden', !msg);
+      }
+      function openUpdatePasswordModal() {
+        if ($('new-password-input')) $('new-password-input').value = '';
+        if ($('confirm-password-input')) $('confirm-password-input').value = '';
+        setUpdatePassMsg('');
+        $('update-password-modal')?.classList.remove('hidden');
+      }
+      function closeUpdatePasswordModal() {
+        $('update-password-modal')?.classList.add('hidden');
+      }
+      $('close-update-password-btn')?.addEventListener('click', closeUpdatePasswordModal);
+
+      $('update-password-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!sb) return setUpdatePassMsg('Supabase SDK 未載入', true);
+        const newPass = $('new-password-input')?.value || '';
+        const confirmPass = $('confirm-password-input')?.value || '';
+        if (newPass.length < 6) return setUpdatePassMsg('密碼至少需要 6 位', true);
+        if (newPass !== confirmPass) return setUpdatePassMsg('兩次輸入的密碼不一致', true);
+        const btn = $('save-new-password-btn');
+        btn.disabled = true;
+        setUpdatePassMsg('');
+        try {
+          const { error } = await sb.auth.updateUser({ password: newPass });
+          if (error) return setUpdatePassMsg('更新失敗：' + error.message, true);
+          isPasswordRecoveryMode = false;
+          closeUpdatePasswordModal();
+          await sb.auth.signOut();
+          currentUser = null;
+          cloudTransactions = [];
+          $('app-screen')?.classList.add('hidden');
+          $('auth-screen')?.classList.remove('hidden');
+          switchAuthMode('login');
+          setAuthInfo('密碼已更新，請使用新密碼重新登入。');
+          showToast('密碼已更新');
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
       async function ensureProfile(user, fallbackName = '') {
         const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -639,6 +784,7 @@
       }
 
       async function enterCloudApp(user, fallbackName = '') {
+        if (isPasswordRecoveryMode) return;
         currentUser = user;
         try {
           currentProfile = await ensureProfile(user, fallbackName);
@@ -652,6 +798,7 @@
           syncStudioFieldsVisibility();
           syncCategoryOptions();
           setAuthError('');
+          setAuthInfo('');
           $('auth-screen').classList.add('hidden');
           $('app-screen').classList.remove('hidden');
           renderAll();
@@ -672,6 +819,7 @@
         const btn = $('auth-submit-btn');
         btn.disabled = true;
         setAuthError('');
+        setAuthInfo('');
         try {
           if (authMode === 'register') {
             const { data, error } = await sb.auth.signUp({
@@ -1208,7 +1356,29 @@
       syncCategoryOptions();
       fetchDailyRates(false);
 
+      sb?.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          isPasswordRecoveryMode = true;
+          openUpdatePasswordModal();
+          return;
+        }
+        if (event === 'SIGNED_OUT') {
+          currentUser = null;
+          cloudTransactions = [];
+          return;
+        }
+        if (session?.user && !isPasswordRecoveryMode && !currentUser) {
+          await enterCloudApp(session.user);
+        }
+      });
+
       (async () => {
+        const hash = window.location.hash || '';
+        if (hash.includes('type=recovery')) {
+          isPasswordRecoveryMode = true;
+          openUpdatePasswordModal();
+          return;
+        }
         const session = (await sb?.auth.getSession())?.data?.session;
         if (session?.user) await enterCloudApp(session.user);
       })();
