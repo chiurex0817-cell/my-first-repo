@@ -12,6 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='96' y='112' width='320' height='288' rx='44' fill='%231e293b' stroke='%234f46e5' stroke-width='16'/%3E%3Cpath d='M160 200h192M160 264h120' stroke='%23e2e8f0' stroke-width='20' stroke-linecap='round'/%3E%3Ccircle cx='324' cy='292' r='48' fill='%2310b981'/%3E%3Cpath d='M324 264v56M304 282h40M304 302h40' stroke='%230f172a' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='96' y='112' width='320' height='288' rx='44' fill='%231e293b' stroke='%234f46e5' stroke-width='16'/%3E%3Cpath d='M160 200h192M160 264h120' stroke='%23e2e8f0' stroke-width='20' stroke-linecap='round'/%3E%3Ccircle cx='324' cy='292' r='48' fill='%2310b981'/%3E%3Cpath d='M324 264v56M304 282h40M304 302h40' stroke='%230f172a' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: "Inter", system-ui, -apple-system, sans-serif; }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
@@ -26,10 +27,10 @@
         <div class="flex flex-wrap gap-2 text-xs">
           <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">個人／旅伴模式</span>
           <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">工作室／選品團</span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">v2026.12.30</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Supabase 雲端同步</span>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 pt-1">多幣帳本登入</h1>
-        <p class="text-sm text-slate-500">使用相同帳號再次登入，會自動還原上次儲存的帳本與設定。</p>
+        <p class="text-sm text-slate-500">使用相同帳號在手機或電腦登入，會自動同步雲端帳本與設定。</p>
       </div>
       <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
         <button type="button" id="tab-login" class="py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm">登入</button>
@@ -46,24 +47,25 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">密碼</label>
-          <input id="auth-password" type="password" required placeholder="請輸入密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="至少 6 位密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
         </div>
         <p id="auth-error" class="hidden text-xs text-rose-600 font-medium"></p>
         <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">登入並載入帳本</button>
       </form>
       <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-        <span>本機帳號資料自動保存</span>
+        <span>Supabase Auth + RLS 加密同步</span>
         <button type="button" id="open-admin-login-btn" class="hover:text-slate-700 underline underline-offset-2">開發者後台登入</button>
       </div>
     </div>
   </div>
+
   <!-- 主應用程式 -->
   <div id="app-screen" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
     <header class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span id="mode-badge" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold">個人／旅伴模式</span>
-          <span id="sync-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">本機帳號同步</span>
+          <span id="sync-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Supabase 雲端同步</span>
         </div>
         <h1 id="ledger-title" class="text-2xl sm:text-3xl font-bold text-slate-900">我的帳本</h1>
         <p id="ledger-subtitle" class="text-sm text-slate-500">個人記帳</p>
@@ -79,6 +81,7 @@
         <button type="button" id="logout-btn" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50">登出</button>
       </div>
     </header>
+
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
         <div class="text-xs text-slate-500">本月支出（折合 TWD）</div>
@@ -109,6 +112,7 @@
         <div id="stat-balance" class="text-2xl font-bold text-emerald-600 mt-1">NT$ 0</div>
       </div>
     </section>
+
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <form id="tx-form" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-slate-900">新增一筆紀錄</h2>
@@ -146,7 +150,6 @@
             <input id="tx-payer" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
-        <!-- 工作室／選品團專屬：檔期與收款狀態 -->
         <div id="studio-fields-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
           <div>
             <label class="block text-xs font-semibold text-indigo-900 mb-1">檔期／批次</label>
@@ -174,6 +177,7 @@
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">儲存明細</button>
       </form>
+
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-lg font-bold text-slate-900">每月收支圓餅圖</h2>
@@ -191,6 +195,7 @@
         <div id="pie-chart-container" class="flex flex-col sm:flex-row items-center justify-center gap-6 py-4"></div>
       </div>
     </section>
+
     <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-bold text-slate-900">帳目明細</h2>
@@ -198,6 +203,7 @@
       </div>
       <div id="tx-list" class="divide-y divide-slate-100"></div>
     </section>
+
     <section id="suggestion-section" class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
@@ -227,6 +233,7 @@
       </form>
     </section>
   </div>
+
   <!-- 編輯帳目明細彈窗 -->
   <div id="edit-tx-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -270,7 +277,6 @@
             <input id="edit-tx-payer" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
         </div>
-        <!-- 編輯彈窗：檔期與收款狀態 -->
         <div id="edit-studio-fields-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-100">
           <div>
             <label class="block text-xs font-semibold text-indigo-900 mb-1">檔期／批次</label>
@@ -302,6 +308,7 @@
       </form>
     </div>
   </div>
+
   <!-- 帳號連結 / 共用彈窗 -->
   <div id="link-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -323,16 +330,11 @@
           <button type="button" id="connect-peer-btn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">連結</button>
         </div>
       </div>
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-600">跨裝置同步端點（選填）</label>
-        <div class="flex gap-2">
-          <input id="cl3-endpoint-input" type="url" placeholder="https://your-sync-endpoint.example/api" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <button type="button" id="save-cl3-btn" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">儲存</button>
-        </div>
-      </div>
+      <p class="text-xs text-slate-400">目前雲端資料表已啟用本人 RLS 隔離；多人共用房間資料表可再另行擴充。</p>
       <div id="linked-rooms-list" class="space-y-1.5 text-sm"></div>
     </div>
   </div>
+
   <!-- 寫意見信給我彈窗 -->
   <div id="feedback-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -366,6 +368,7 @@
       </form>
     </div>
   </div>
+
   <!-- 開發者專屬帳密登入彈窗 -->
   <div id="admin-login-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 space-y-4">
@@ -390,6 +393,7 @@
       </form>
     </div>
   </div>
+
   <!-- 開發者意見信後台彈窗 -->
   <div id="admin-inbox-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
     <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-6 space-y-4 max-h-[88vh] flex flex-col">
@@ -417,56 +421,47 @@
       <div id="admin-inbox-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
     </div>
   </div>
+
   <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg z-50"></div>
+
   <script>
     (function () {
-      const STORAGE_ACCOUNTS_KEY = 'dual_ledger_accounts_v1';
-      const STORAGE_SESSION_KEY = 'dual_ledger_session_v1';
+      const SUPABASE_URL = 'https://zxpysmexemzpfugpdebq.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ot677BEP39NBiA_JwVApjg_ZgEEYCio';
+      const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
       const STORAGE_RATES_KEY = 'dual_ledger_rates_v2';
-      const STORAGE_CL3_KEY = 'dual_ledger_cl3_endpoint_v1';
       const STORAGE_ADMIN_INBOX_KEY = 'dual_ledger_admin_inbox_v1';
       const STORAGE_ADMIN_SESSION_KEY = 'dual_ledger_admin_session_v1';
-      const DEVELOPER_EMAIL = 'admin@ledger.local';
       const ADMIN_CREDENTIALS = { email: 'admin@ledger.local', password: 'Admin#2026' };
       const FEEDBACK_API_URL = 'https://script.google.com/macros/s/AKfycbxD_ofeTGJHhC-GMZ6a0bV5JB2DMIvY4WVX9eqZkZu2phBIORCOK4ZQZoy8GesqGMgVyA/exec';
       const ADMIN_API_TOKEN = 'Admin#2026';
       const ADMIN_POLL_MS = 20000;
+
       const PERSONAL_EXPENSE_CATEGORIES = ['餐飲', '藥妝購物', '交通', '住宿', '生活', '其他'];
       const PERSONAL_INCOME_CATEGORIES = ['薪資', '活存利息', '定存利息', '股票買賣', '獎(助)學金', '政府補助', '其他'];
       const STUDIO_EXPENSE_CATEGORIES = ['進貨成本', '國際運費', '集運／報關', '包材耗材', '平台／金流手續費', '廣告投放', '其他'];
       const STUDIO_INCOME_CATEGORIES = ['貨款收入', '代購服務費', '尾款入帳', '退稅／補貼', '其他'];
       const CURRENCIES = [
-        { code: 'JPY', label: 'JPY 日幣' },
-        { code: 'TWD', label: 'TWD 台幣' },
-        { code: 'HKD', label: 'HKD 港幣' },
-        { code: 'CNY', label: 'CNY 人民幣' },
-        { code: 'THB', label: 'THB 泰銖' },
-        { code: 'KRW', label: 'KRW 韓元' },
-        { code: 'USD', label: 'USD 美金' },
-        { code: 'EUR', label: 'EUR 歐元' },
-        { code: 'MYR', label: 'MYR 馬幣' },
-        { code: 'SGD', label: 'SGD 新加坡幣' },
-        { code: 'VND', label: 'VND 越南盾' }
+        { code: 'JPY', label: 'JPY 日幣' }, { code: 'TWD', label: 'TWD 台幣' }, { code: 'HKD', label: 'HKD 港幣' },
+        { code: 'CNY', label: 'CNY 人民幣' }, { code: 'THB', label: 'THB 泰銖' }, { code: 'KRW', label: 'KRW 韓元' },
+        { code: 'USD', label: 'USD 美金' }, { code: 'EUR', label: 'EUR 歐元' }, { code: 'MYR', label: 'MYR 馬幣' },
+        { code: 'SGD', label: 'SGD 新加坡幣' }, { code: 'VND', label: 'VND 越南盾' }
       ];
       const DEFAULT_RATES_TO_TWD = {
-        TWD: 1,
-        JPY: 0.2030,
-        HKD: 4.1000,
-        CNY: 4.4500,
-        THB: 0.9300,
-        KRW: 0.0225,
-        USD: 32.0000,
-        EUR: 34.5000,
-        MYR: 7.2000,
-        SGD: 24.0000,
-        VND: 0.0013
+        TWD: 1, JPY: 0.2030, HKD: 4.1000, CNY: 4.4500, THB: 0.9300, KRW: 0.0225,
+        USD: 32.0000, EUR: 34.5000, MYR: 7.2000, SGD: 24.0000, VND: 0.0013
       };
+
       const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('dual_ledger_sync_v1') : null;
       let authMode = 'login';
-      let currentEmail = null;
-      let isAdminAuthenticated = false;
+      let currentUser = null;
+      let currentProfile = { display_name: '', mode: 'personal', link_code: '' };
+      let cloudTransactions = [];
+      let linkedRooms = [];
       let activeScope = 'personal';
       let activeRoomCode = '';
+      let isAdminAuthenticated = false;
       let viewYear = new Date().getFullYear();
       let viewMonth = new Date().getMonth();
       let ratesToTwd = { ...DEFAULT_RATES_TO_TWD };
@@ -475,19 +470,27 @@
       let pieMode = 'all';
       let adminPollTimer = null;
       let isFetchingInbox = false;
+      let txRealtimeChannel = null;
+
       const $ = (id) => document.getElementById(id);
       const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
-      function isStudioMode() {
-        return getCurrentAccount()?.mode === 'studio';
+
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
       }
+      function isStudioMode() { return currentProfile?.mode === 'studio'; }
       function getCategoryList(type) {
         const isIncome = type === 'income';
-        if (isStudioMode()) {
-          return isIncome ? STUDIO_INCOME_CATEGORIES : STUDIO_EXPENSE_CATEGORIES;
-        }
-        return isIncome ? PERSONAL_INCOME_CATEGORIES : PERSONAL_EXPENSE_CATEGORIES;
+        return isStudioMode()
+          ? (isIncome ? STUDIO_INCOME_CATEGORIES : STUDIO_EXPENSE_CATEGORIES)
+          : (isIncome ? PERSONAL_INCOME_CATEGORIES : PERSONAL_EXPENSE_CATEGORIES);
       }
       function syncStudioFieldsVisibility() {
         const studio = isStudioMode();
@@ -499,10 +502,8 @@
         if ($('tx-currency')) $('tx-currency').innerHTML = html;
         if ($('edit-tx-currency')) $('edit-tx-currency').innerHTML = html;
         if ($('rate-preview-currency')) {
-          $('rate-preview-currency').innerHTML = CURRENCIES
-            .filter((c) => c.code !== 'TWD')
-            .map((c) => `<option value="${c.code}">${c.code}</option>`)
-            .join('');
+          $('rate-preview-currency').innerHTML = CURRENCIES.filter((c) => c.code !== 'TWD')
+            .map((c) => `<option value="${c.code}">${c.code}</option>`).join('');
           $('rate-preview-currency').value = previewCurrency;
         }
       }
@@ -510,6 +511,13 @@
         if (!currency || currency === 'TWD') return 1;
         const r = Number(ratesToTwd[currency]);
         return Number.isFinite(r) && r > 0 ? r : (DEFAULT_RATES_TO_TWD[currency] || 1);
+      }
+      function toTWD(tx) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.currency === 'TWD') return amt;
+        const snap = Number(tx.rate_snapshot ?? tx.rateSnapshot);
+        const rate = Number.isFinite(snap) && snap > 0 ? snap : getRateToTwd(tx.currency);
+        return amt * rate;
       }
       function syncCategorySelect(typeSelectId, catSelectId, customInputId, preferredValue = '') {
         const type = $(typeSelectId)?.value === 'income' ? 'income' : 'expense';
@@ -523,9 +531,7 @@
         } else if (preferredValue) {
           select.value = '其他';
           if (customInput) customInput.value = preferredValue;
-        } else if (options.includes(select.value)) {
-          select.value = select.value;
-        } else {
+        } else if (!options.includes(select.value)) {
           select.value = options[0];
         }
         const isOther = select.value === '其他';
@@ -540,82 +546,8 @@
       function syncBatchDatalist(records) {
         const dl = $('batch-suggestions');
         if (!dl) return;
-        const batches = Array.from(new Set(
-          (records || []).map((r) => String(r.batch || '').trim()).filter(Boolean)
-        ));
+        const batches = Array.from(new Set((records || []).map((r) => String(r.batch || '').trim()).filter(Boolean)));
         dl.innerHTML = batches.map((b) => `<option value="${esc(b)}"></option>`).join('');
-      }
-      function normalizeFeedbackRow(x) {
-        const validStatus = ['unread', 'read', 'replied'];
-        const rawStatus = String(x?.status || '').trim();
-        const status = validStatus.includes(rawStatus) ? rawStatus : 'unread';
-        const ts = Date.parse(x?.createdAt);
-        const createdAt = Number.isFinite(ts) ? new Date(ts).toISOString() : new Date().toISOString();
-        return {
-          ...x,
-          id: String(x?.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 6))),
-          source: String(x?.source || '意見'),
-          type: String(x?.type || ''),
-          replyEmail: String(x?.replyEmail || ''),
-          body: String(x?.body || ''),
-          status,
-          createdAt
-        };
-      }
-      function showToast(msg) {
-        const el = $('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
-      }
-      function toTWD(tx) {
-        const amt = Number(tx.amount) || 0;
-        if (tx.currency === 'TWD') return amt;
-        const snap = Number(tx.rateSnapshot);
-        const rate = Number.isFinite(snap) && snap > 0 ? snap : getRateToTwd(tx.currency);
-        return amt * rate;
-      }
-      function readAccounts() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_ACCOUNTS_KEY) || '{}'); } catch { return {}; }
-      }
-      function writeAccounts(map) {
-        localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(map));
-      }
-      function getSharedKey(roomCode) { return 'dual_ledger_shared_room_' + roomCode; }
-      function readSharedRecords(roomCode) {
-        if (!roomCode) return [];
-        try { return JSON.parse(localStorage.getItem(getSharedKey(roomCode)) || '[]'); } catch { return []; }
-      }
-      function writeSharedRecords(roomCode, list) {
-        if (!roomCode) return;
-        localStorage.setItem(getSharedKey(roomCode), JSON.stringify(list));
-        channel?.postMessage({ type: 'shared_update', roomCode, records: list });
-      }
-      function ensureAccountRecord(email, displayName, password) {
-        const accounts = readAccounts();
-        const key = email.trim().toLowerCase();
-        if (!accounts[key]) {
-          accounts[key] = {
-            email: key,
-            name: (displayName || key.split('@')[0]).trim(),
-            password: password || '',
-            mode: 'personal',
-            linkCode: 'LINK-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
-            linkedRooms: [],
-            personalRecords: []
-          };
-          writeAccounts(accounts);
-        }
-        return accounts[key];
-      }
-      function getCurrentAccount() { return currentEmail ? (readAccounts()[currentEmail] || null) : null; }
-      function saveCurrentAccount(acc) {
-        if (!currentEmail || !acc) return;
-        const accounts = readAccounts();
-        accounts[currentEmail] = acc;
-        writeAccounts(accounts);
       }
       function setAuthError(msg) {
         const el = $('auth-error');
@@ -629,47 +561,120 @@
         $('tab-login').className = !isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
         $('tab-register').className = isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
         $('register-name-wrap').classList.toggle('hidden', !isReg);
-        $('auth-submit-btn').textContent = isReg ? '建立帳號並進入帳本' : '登入並載入帳本';
+        $('auth-submit-btn').textContent = isReg ? '註冊並建立雲端帳本' : '登入並載入帳本';
         setAuthError('');
       }
-      function enterApp(email) {
-        const key = String(email || '').trim().toLowerCase();
-        const acc = readAccounts()[key];
-        if (!acc) return setAuthError('找不到此帳號，請先註冊新帳號。');
-        currentEmail = key;
-        activeScope = 'personal';
-        activeRoomCode = acc.linkedRooms?.[0] || '';
-        localStorage.setItem(STORAGE_SESSION_KEY, key);
-        if ($('tx-date') && !$('tx-date').value) $('tx-date').value = new Date().toISOString().slice(0, 10);
-        if ($('tx-payer')) $('tx-payer').value = acc.name || key.split('@')[0];
-        syncStudioFieldsVisibility();
-        syncCategoryOptions();
-        setAuthError('');
-        $('auth-screen').classList.add('hidden');
-        $('app-screen').classList.remove('hidden');
-        renderAll();
+
+      async function ensureProfile(user, fallbackName = '') {
+        const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        if (error) throw error;
+        if (data) return data;
+        const profileRow = {
+          id: user.id,
+          display_name: (fallbackName || user.email?.split('@')[0] || '使用者').trim(),
+          mode: 'personal',
+          link_code: 'LINK-' + Math.random().toString(36).slice(2, 8).toUpperCase()
+        };
+        const { data: inserted, error: insErr } = await sb.from('profiles').insert(profileRow).select().single();
+        if (insErr) throw insErr;
+        return inserted;
       }
+
+      async function loadCloudTransactions() {
+        if (!currentUser) return;
+        const { data, error } = await sb
+          .from('transactions')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('date', { ascending: true })
+          .order('created_at', { ascending: true });
+        if (error) {
+          showToast('讀取雲端帳目失敗：' + error.message);
+          return;
+        }
+        cloudTransactions = Array.isArray(data) ? data : [];
+      }
+
+      function subscribeRealtime() {
+        if (txRealtimeChannel) {
+          sb.removeChannel(txRealtimeChannel);
+          txRealtimeChannel = null;
+        }
+        if (!currentUser) return;
+        txRealtimeChannel = sb
+          .channel('tx-sync-' + currentUser.id)
+          .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'transactions',
+            filter: `user_id=eq.${currentUser.id}`
+          }, async () => {
+            await loadCloudTransactions();
+            renderAll();
+          })
+          .subscribe();
+      }
+
+      async function enterCloudApp(user, fallbackName = '') {
+        currentUser = user;
+        try {
+          currentProfile = await ensureProfile(user, fallbackName);
+          linkedRooms = JSON.parse(localStorage.getItem('dual_ledger_rooms_' + user.id) || '[]');
+          activeRoomCode = linkedRooms[0] || '';
+          activeScope = 'personal';
+          await loadCloudTransactions();
+          subscribeRealtime();
+          if ($('tx-date') && !$('tx-date').value) $('tx-date').value = new Date().toISOString().slice(0, 10);
+          if ($('tx-payer')) $('tx-payer').value = currentProfile.display_name || user.email.split('@')[0];
+          syncStudioFieldsVisibility();
+          syncCategoryOptions();
+          setAuthError('');
+          $('auth-screen').classList.add('hidden');
+          $('app-screen').classList.remove('hidden');
+          renderAll();
+        } catch (err) {
+          setAuthError('初始化雲端資料失敗：' + (err.message || err));
+        }
+      }
+
       $('tab-login')?.addEventListener('click', () => switchAuthMode('login'));
       $('tab-register')?.addEventListener('click', () => switchAuthMode('register'));
-      $('auth-form')?.addEventListener('submit', (e) => {
+
+      $('auth-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!sb) return setAuthError('Supabase SDK 未載入');
         const email = ($('auth-email')?.value || '').trim().toLowerCase();
         const password = $('auth-password')?.value || '';
         const displayName = ($('auth-name')?.value || '').trim();
-        const accounts = readAccounts();
-        if (authMode === 'register') {
-          if (accounts[email]) return setAuthError('此 Email 已經註冊過了，請改用登入。');
-          if (!password) return setAuthError('請設定登入密碼。');
-          ensureAccountRecord(email, displayName || email.split('@')[0], password);
-          showToast('註冊成功，已建立空白帳本');
-          return enterApp(email);
+        const btn = $('auth-submit-btn');
+        btn.disabled = true;
+        setAuthError('');
+        try {
+          if (authMode === 'register') {
+            const { data, error } = await sb.auth.signUp({
+              email,
+              password,
+              options: { data: { display_name: displayName || email.split('@')[0] } }
+            });
+            if (error) return setAuthError('註冊失敗：' + error.message);
+            if (data.session?.user) {
+              await enterCloudApp(data.session.user, displayName);
+              showToast('註冊成功，已建立雲端帳本');
+            } else {
+              showToast('註冊成功，請至信箱完成驗證後再登入');
+              switchAuthMode('login');
+            }
+          } else {
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) return setAuthError('登入失敗：' + error.message);
+            await enterCloudApp(data.user, displayName);
+            showToast(`歡迎回來，${currentProfile.display_name || email}`);
+          }
+        } finally {
+          btn.disabled = false;
         }
-        const existing = accounts[email];
-        if (!existing) return setAuthError('查無此帳號，請先切換到「註冊新帳號」。');
-        if (existing.password && existing.password !== password) return setAuthError('密碼錯誤，請再試一次。');
-        enterApp(email);
-        showToast(`歡迎回來，${existing.name}`);
       });
+
       async function fetchDailyRates(force = false) {
         const today = new Date().toISOString().slice(0, 10);
         try {
@@ -691,9 +696,7 @@
               for (const c of CURRENCIES) {
                 if (c.code === 'TWD') continue;
                 const perTwd = Number(twdBase[c.code]);
-                if (Number.isFinite(perTwd) && perTwd > 0) {
-                  nextRates[c.code] = Number((1 / perTwd).toFixed(6));
-                }
+                if (Number.isFinite(perTwd) && perTwd > 0) nextRates[c.code] = Number((1 / perTwd).toFixed(6));
               }
               ratesToTwd = nextRates;
               localStorage.setItem(STORAGE_RATES_KEY, JSON.stringify({ date: today, rates: ratesToTwd }));
@@ -706,6 +709,7 @@
         $('rate-meta').textContent = '離線備援匯率';
         renderAll();
       }
+
       function renderPieChart(monthRecords) {
         const container = $('pie-chart-container');
         if (!container) return;
@@ -743,29 +747,20 @@
         `).join('');
         container.innerHTML = `<svg width="180" height="180" viewBox="0 0 180 180" class="shrink-0">${paths}</svg><div class="flex-1 w-full space-y-2">${legend}</div>`;
       }
-      function getActiveRecords() {
-        const acc = getCurrentAccount();
-        if (!acc) return [];
-        return (activeScope === 'shared' && activeRoomCode) ? readSharedRecords(activeRoomCode) : (acc.personalRecords || []);
-      }
-      function saveActiveRecords(records) {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        if (activeScope === 'shared' && activeRoomCode) writeSharedRecords(activeRoomCode, records);
-        else { acc.personalRecords = records; saveCurrentAccount(acc); }
-      }
+
       function renderAll() {
-        const acc = getCurrentAccount();
-        if (!acc) return;
+        if (!currentUser) return;
         const isShared = activeScope === 'shared' && !!activeRoomCode;
         const studio = isStudioMode();
+        const displayName = currentProfile.display_name || currentUser.email.split('@')[0];
         $('mode-badge').textContent = studio ? '工作室／選品團模式' : '個人／旅伴模式';
-        $('ledger-title').textContent = isShared ? `共用帳本 (${activeRoomCode})` : `${acc.name} 的帳本`;
+        $('ledger-title').textContent = isShared ? `共用帳本 (${activeRoomCode})` : `${displayName} 的帳本`;
         $('ledger-subtitle').textContent = isShared ? '多人共用對帳模式' : (studio ? '工作室／選品團對帳模式' : '個人記帳模式');
         $('stat-rate').textContent = Number(getRateToTwd(previewCurrency)).toFixed(4);
         $('month-label').textContent = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         syncStudioFieldsVisibility();
-        const records = getActiveRecords();
+
+        const records = cloudTransactions;
         syncBatchDatalist(records);
         const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
         const monthRecords = records.filter((r) => String(r.date || '').startsWith(monthPrefix));
@@ -773,7 +768,7 @@
         for (const r of monthRecords) {
           const twd = toTWD(r);
           if (r.type === 'income') incomeTwd += twd; else expenseTwd += twd;
-          if (r.split) splitBalance += (r.payer === acc.name ? twd / 2 : -twd / 2);
+          if (r.split) splitBalance += (r.payer === displayName ? twd / 2 : -twd / 2);
         }
         const balanceTwd = incomeTwd - expenseTwd;
         $('stat-expense').textContent = `NT$ ${Math.round(expenseTwd).toLocaleString()}`;
@@ -785,15 +780,18 @@
         }
         $('stat-split-card').classList.toggle('hidden', !isShared);
         if (isShared) $('stat-split').textContent = `${splitBalance >= 0 ? '+' : ''}NT$ ${Math.round(splitBalance).toLocaleString()}`;
+
         renderPieChart(monthRecords);
         $('tx-count').textContent = `${records.length} 筆`;
         $('tx-list').innerHTML = records.length ? [...records].reverse().map((r) => {
           const twd = Math.round(toTWD(r));
-          const usedRate = r.currency === 'TWD' ? 1 : (Number(r.rateSnapshot) > 0 ? Number(r.rateSnapshot) : getRateToTwd(r.currency));
+          const snap = Number(r.rate_snapshot ?? r.rateSnapshot);
+          const usedRate = r.currency === 'TWD' ? 1 : (snap > 0 ? snap : getRateToTwd(r.currency));
           const rateInfo = r.currency !== 'TWD' ? `約 NT$ ${twd.toLocaleString()} @ ${usedRate.toFixed(4)}` : '台幣';
-          const studioBadges = (r.batch || r.paymentStatus) ? `
+          const statusVal = r.payment_status ?? r.paymentStatus ?? '';
+          const studioBadges = (r.batch || statusVal) ? `
             ${r.batch ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${esc(r.batch)}</span>` : ''}
-            ${r.paymentStatus ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${esc(r.paymentStatus)}</span>` : ''}
+            ${statusVal ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${esc(statusVal)}</span>` : ''}
           ` : '';
           return `
             <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -819,8 +817,9 @@
         }).join('') : '<div class="py-6 text-center text-sm text-slate-400">尚無帳目紀錄</div>';
         syncAdminUI();
       }
+
       function openEditTxModal(id) {
-        const tx = getActiveRecords().find((r) => String(r.id) === String(id));
+        const tx = cloudTransactions.find((r) => String(r.id) === String(id));
         if (!tx) return;
         $('edit-tx-id').value = tx.id;
         $('edit-tx-type').value = tx.type === 'income' ? 'income' : 'expense';
@@ -829,16 +828,14 @@
         $('edit-tx-amount').value = tx.amount ?? '';
         $('edit-tx-payer').value = tx.payer || '';
         $('edit-tx-batch').value = tx.batch || '';
-        $('edit-tx-payment-status').value = tx.paymentStatus || '未收款';
+        $('edit-tx-payment-status').value = tx.payment_status ?? tx.paymentStatus ?? '未收款';
         $('edit-tx-split').checked = Boolean(tx.split);
         $('edit-tx-note').value = tx.note || '';
         syncStudioFieldsVisibility();
         syncCategorySelect('edit-tx-type', 'edit-tx-category', 'edit-tx-custom-category', tx.category || '其他');
         $('edit-tx-modal').classList.remove('hidden');
       }
-      function closeEditTxModal() {
-        $('edit-tx-modal').classList.add('hidden');
-      }
+      function closeEditTxModal() { $('edit-tx-modal').classList.add('hidden'); }
       $('edit-tx-type')?.addEventListener('change', () => syncCategorySelect('edit-tx-type', 'edit-tx-category', 'edit-tx-custom-category'));
       $('edit-tx-category')?.addEventListener('change', (e) => {
         const isOther = e.target.value === '其他';
@@ -847,11 +844,12 @@
       });
       $('close-edit-tx-btn')?.addEventListener('click', closeEditTxModal);
       $('cancel-edit-tx-btn')?.addEventListener('click', closeEditTxModal);
-      $('edit-tx-form')?.addEventListener('submit', (e) => {
+
+      $('edit-tx-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const acc = getCurrentAccount();
-        if (!acc) return;
+        if (!currentUser) return;
         const id = $('edit-tx-id').value;
+        const oldTx = cloudTransactions.find((r) => String(r.id) === String(id));
         const type = $('edit-tx-type').value === 'income' ? 'income' : 'expense';
         const currency = $('edit-tx-currency').value || 'TWD';
         const amount = Number($('edit-tx-amount').value);
@@ -860,43 +858,39 @@
         const customCat = $('edit-tx-custom-category').value.trim();
         const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
         const studio = isStudioMode();
-        const next = getActiveRecords().map((r) => {
-          if (String(r.id) !== String(id)) return r;
-          const keepSnap = r.currency === currency && Number(r.rateSnapshot) > 0;
-          return {
-            ...r,
-            type,
-            currency,
-            amount,
-            rateSnapshot: currency === 'TWD' ? 1 : (keepSnap ? Number(r.rateSnapshot) : getRateToTwd(currency)),
-            date: $('edit-tx-date').value || r.date,
-            category,
-            payer: $('edit-tx-payer').value.trim() || acc.name,
-            batch: studio ? $('edit-tx-batch').value.trim() : (r.batch || ''),
-            paymentStatus: studio ? $('edit-tx-payment-status').value : (r.paymentStatus || ''),
-            split: $('edit-tx-split').checked,
-            note: $('edit-tx-note').value.trim()
-          };
-        });
-        saveActiveRecords(next);
+        const keepSnap = oldTx && oldTx.currency === currency && Number(oldTx.rate_snapshot) > 0;
+        const payload = {
+          type,
+          currency,
+          amount,
+          rate_snapshot: currency === 'TWD' ? 1 : (keepSnap ? Number(oldTx.rate_snapshot) : getRateToTwd(currency)),
+          date: $('edit-tx-date').value || oldTx?.date,
+          category,
+          payer: $('edit-tx-payer').value.trim() || currentProfile.display_name,
+          batch: studio ? $('edit-tx-batch').value.trim() : (oldTx?.batch || ''),
+          payment_status: studio ? $('edit-tx-payment-status').value : (oldTx?.payment_status || ''),
+          split: $('edit-tx-split').checked,
+          note: $('edit-tx-note').value.trim()
+        };
+        const { error } = await sb.from('transactions').update(payload).eq('id', id).eq('user_id', currentUser.id);
+        if (error) return showToast('更新失敗：' + error.message);
         closeEditTxModal();
+        await loadCloudTransactions();
         renderAll();
-        showToast('已更新帳目明細');
+        showToast('已更新雲端明細');
       });
-      $('rate-preview-currency')?.addEventListener('change', (e) => {
-        previewCurrency = e.target.value || 'JPY';
-        renderAll();
-      });
+
+      $('rate-preview-currency')?.addEventListener('change', (e) => { previewCurrency = e.target.value || 'JPY'; renderAll(); });
       $('tx-type')?.addEventListener('change', () => syncCategoryOptions());
       $('tx-category')?.addEventListener('change', (e) => {
         const isOther = e.target.value === '其他';
         $('tx-custom-category').classList.toggle('hidden', !isOther);
         if (!isOther) $('tx-custom-category').value = '';
       });
-      $('tx-form')?.addEventListener('submit', (e) => {
+
+      $('tx-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const acc = getCurrentAccount();
-        if (!acc) return;
+        if (!currentUser) return;
         const type = $('tx-type').value === 'income' ? 'income' : 'expense';
         const currency = $('tx-currency').value || 'TWD';
         const amount = Number($('tx-amount').value);
@@ -905,100 +899,110 @@
         const customCat = $('tx-custom-category').value.trim();
         const category = (rawCat === '其他' && customCat) ? customCat : rawCat;
         const studio = isStudioMode();
-        const tx = {
-          id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
+        const row = {
+          user_id: currentUser.id,
           type,
           currency,
           amount,
-          rateSnapshot: currency === 'TWD' ? 1 : getRateToTwd(currency),
+          rate_snapshot: currency === 'TWD' ? 1 : getRateToTwd(currency),
           date: $('tx-date').value || new Date().toISOString().slice(0, 10),
           category,
-          payer: $('tx-payer').value.trim() || acc.name,
+          payer: $('tx-payer').value.trim() || currentProfile.display_name,
           batch: studio ? $('tx-batch').value.trim() : '',
-          paymentStatus: studio ? $('tx-payment-status').value : '',
+          payment_status: studio ? $('tx-payment-status').value : '',
           split: $('tx-split').checked,
           note: $('tx-note').value.trim()
         };
-        saveActiveRecords([...getActiveRecords(), tx]);
+        const { error } = await sb.from('transactions').insert(row);
+        if (error) return showToast('儲存失敗：' + error.message);
         $('tx-amount').value = '';
         $('tx-note').value = '';
         $('tx-custom-category').value = '';
         $('tx-custom-category').classList.add('hidden');
         syncCategoryOptions();
+        await loadCloudTransactions();
         renderAll();
-        showToast('已儲存明細');
+        showToast('已同步至雲端');
       });
-      $('tx-list')?.addEventListener('click', (e) => {
+
+      $('tx-list')?.addEventListener('click', async (e) => {
         const editBtn = e.target.closest('[data-edit-id]');
         if (editBtn) return openEditTxModal(editBtn.getAttribute('data-edit-id'));
-        const btn = e.target.closest('[data-del-id]');
-        if (!btn) return;
-        saveActiveRecords(getActiveRecords().filter((r) => r.id !== btn.getAttribute('data-del-id')));
+        const delBtn = e.target.closest('[data-del-id]');
+        if (!delBtn || !currentUser) return;
+        const id = delBtn.getAttribute('data-del-id');
+        const { error } = await sb.from('transactions').delete().eq('id', id).eq('user_id', currentUser.id);
+        if (error) return showToast('刪除失敗：' + error.message);
+        await loadCloudTransactions();
         renderAll();
         showToast('已刪除明細');
       });
+
       $('pie-mode-select')?.addEventListener('change', (e) => { pieMode = e.target.value; renderAll(); });
       $('prev-month-btn')?.addEventListener('click', () => { viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } renderAll(); });
       $('next-month-btn')?.addEventListener('click', () => { viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderAll(); });
       $('refresh-rate-btn')?.addEventListener('click', () => fetchDailyRates(true));
       $('scope-personal-btn')?.addEventListener('click', () => { activeScope = 'personal'; renderAll(); });
       $('scope-shared-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        activeRoomCode = activeRoomCode || acc?.linkedRooms?.[0] || '';
+        activeRoomCode = activeRoomCode || linkedRooms[0] || '';
         if (!activeRoomCode) { $('link-modal').classList.remove('hidden'); return showToast('請先連結對方的連結碼建立共用帳本'); }
         activeScope = 'shared';
         renderAll();
       });
-      $('switch-mode-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        acc.mode = acc.mode === 'studio' ? 'personal' : 'studio';
-        saveCurrentAccount(acc);
+
+      $('switch-mode-btn')?.addEventListener('click', async () => {
+        if (!currentUser) return;
+        const nextMode = currentProfile.mode === 'studio' ? 'personal' : 'studio';
+        const { error } = await sb.from('profiles').update({ mode: nextMode, updated_at: new Date().toISOString() }).eq('id', currentUser.id);
+        if (error) return showToast('切換模式失敗：' + error.message);
+        currentProfile.mode = nextMode;
         syncStudioFieldsVisibility();
         syncCategoryOptions();
         renderAll();
-        showToast(acc.mode === 'studio' ? '已切換為工作室／選品團模式' : '已切換為個人／旅伴模式');
+        showToast(nextMode === 'studio' ? '已切換為工作室／選品團模式' : '已切換為個人／旅伴模式');
       });
-      $('logout-btn')?.addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_SESSION_KEY);
-        currentEmail = null;
+
+      $('logout-btn')?.addEventListener('click', async () => {
+        if (txRealtimeChannel) { sb.removeChannel(txRealtimeChannel); txRealtimeChannel = null; }
+        await sb?.auth.signOut();
+        currentUser = null;
+        cloudTransactions = [];
         $('app-screen').classList.add('hidden');
         $('auth-screen').classList.remove('hidden');
       });
+
       $('open-link-modal-btn')?.addEventListener('click', () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
-        $('my-link-code').value = acc.linkCode;
-        $('cl3-endpoint-input').value = localStorage.getItem(STORAGE_CL3_KEY) || '';
-        $('linked-rooms-list').innerHTML = (acc.linkedRooms || []).map((c) => `<div class="px-3 py-1.5 rounded-lg bg-slate-50 font-mono text-xs">${esc(c)}</div>`).join('') || '<div class="text-xs text-slate-400">尚未加入共用帳本</div>';
+        if (!currentUser) return;
+        $('my-link-code').value = currentProfile.link_code || '';
+        $('linked-rooms-list').innerHTML = linkedRooms.map((c) => `<div class="px-3 py-1.5 rounded-lg bg-slate-50 font-mono text-xs">${esc(c)}</div>`).join('') || '<div class="text-xs text-slate-400">尚未加入共用帳本</div>';
         $('link-modal').classList.remove('hidden');
       });
       $('close-link-modal-btn')?.addEventListener('click', () => $('link-modal').classList.add('hidden'));
       $('copy-link-code-btn')?.addEventListener('click', () => { navigator.clipboard?.writeText($('my-link-code').value); showToast('已複製連結碼'); });
       $('connect-peer-btn')?.addEventListener('click', () => {
         const code = ($('peer-link-code').value || '').trim().toUpperCase();
-        const acc = getCurrentAccount();
-        if (!code || !acc) return;
-        acc.linkedRooms = Array.from(new Set([...(acc.linkedRooms || []), code]));
-        saveCurrentAccount(acc);
+        if (!code || !currentUser) return;
+        linkedRooms = Array.from(new Set([...linkedRooms, code]));
+        localStorage.setItem('dual_ledger_rooms_' + currentUser.id, JSON.stringify(linkedRooms));
         activeRoomCode = code;
         activeScope = 'shared';
         $('link-modal').classList.add('hidden');
         renderAll();
-        showToast(`已連結共用帳本 ${code}`);
+        showToast(`已記錄共用連結碼 ${code}`);
       });
-      $('save-cl3-btn')?.addEventListener('click', () => {
-        localStorage.setItem(STORAGE_CL3_KEY, ($('cl3-endpoint-input').value || '').trim());
-        showToast('已儲存同步端點');
-      });
-      function hasCloudFeedbackApi() {
-        return Boolean(FEEDBACK_API_URL && !FEEDBACK_API_URL.includes('你的部署ID'));
+
+      // 意見信與後台（保留原有流程）
+      function normalizeFeedbackRow(x) {
+        const validStatus = ['unread', 'read', 'replied'];
+        const rawStatus = String(x?.status || '').trim();
+        const status = validStatus.includes(rawStatus) ? rawStatus : 'unread';
+        const ts = Date.parse(x?.createdAt);
+        const createdAt = Number.isFinite(ts) ? new Date(ts).toISOString() : new Date().toISOString();
+        return { ...x, id: String(x?.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 6))), source: String(x?.source || '意見'), type: String(x?.type || ''), replyEmail: String(x?.replyEmail || ''), body: String(x?.body || ''), status, createdAt };
       }
+      function hasCloudFeedbackApi() { return Boolean(FEEDBACK_API_URL && !FEEDBACK_API_URL.includes('你的部署ID')); }
       function readAdminInbox() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]');
-          return Array.isArray(raw) ? raw.map(normalizeFeedbackRow) : [];
-        } catch { return []; }
+        try { const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_INBOX_KEY) || '[]'); return Array.isArray(raw) ? raw.map(normalizeFeedbackRow) : []; } catch { return []; }
       }
       function writeAdminInbox(list) {
         const normalized = (Array.isArray(list) ? list : []).map(normalizeFeedbackRow);
@@ -1006,36 +1010,20 @@
         syncAdminUI();
         channel?.postMessage({ type: 'feedback_update', list: normalized });
       }
-      function setAdminSyncStatus(text) {
-        const el = $('admin-sync-status');
-        if (el) el.textContent = text;
-      }
-      function stopAdminPolling() {
-        if (adminPollTimer) {
-          clearInterval(adminPollTimer);
-          adminPollTimer = null;
-        }
-      }
+      function setAdminSyncStatus(text) { const el = $('admin-sync-status'); if (el) el.textContent = text; }
+      function stopAdminPolling() { if (adminPollTimer) { clearInterval(adminPollTimer); adminPollTimer = null; } }
       function startAdminPolling() {
         stopAdminPolling();
         if (!isAdminAuthenticated || !hasCloudFeedbackApi()) return;
         adminPollTimer = setInterval(async () => {
           if (document.hidden) return;
           const changed = await fetchCloudInbox({ silent: true });
-          if (changed && !$('admin-inbox-modal').classList.contains('hidden')) {
-            renderAdminInbox();
-            showToast('收到新的意見信或狀態已同步');
-          }
+          if (changed && !$('admin-inbox-modal').classList.contains('hidden')) { renderAdminInbox(); showToast('收到新的意見信或狀態已同步'); }
         }, ADMIN_POLL_MS);
       }
       function pushFeedbackToAdmin(item) {
         const list = readAdminInbox();
-        const record = normalizeFeedbackRow({
-          id: item.id || (String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6)),
-          status: 'unread',
-          createdAt: item.createdAt || new Date().toISOString(),
-          ...item
-        });
+        const record = normalizeFeedbackRow({ id: item.id || (String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6)), status: 'unread', createdAt: item.createdAt || new Date().toISOString(), ...item });
         list.unshift(record);
         writeAdminInbox(list);
         return record;
@@ -1043,14 +1031,7 @@
       async function submitFeedbackCloud(item) {
         const record = pushFeedbackToAdmin(item);
         if (!hasCloudFeedbackApi()) return record;
-        try {
-          await fetch(FEEDBACK_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(record)
-          });
-        } catch {}
+        try { await fetch(FEEDBACK_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(record) }); } catch {}
         return record;
       }
       async function fetchCloudInbox({ silent = false } = {}) {
@@ -1059,17 +1040,14 @@
         try {
           const prevList = readAdminInbox();
           const prevSig = JSON.stringify(prevList.map((x) => [x.id, x.status, x.body, x.createdAt]));
-          const url = `${FEEDBACK_API_URL}?token=${encodeURIComponent(ADMIN_API_TOKEN)}&_t=${Date.now()}`;
-          const res = await fetch(url, { cache: 'no-store' });
+          const res = await fetch(`${FEEDBACK_API_URL}?token=${encodeURIComponent(ADMIN_API_TOKEN)}&_t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) return false;
           const remote = await res.json();
           if (!Array.isArray(remote)) return false;
           const map = new Map();
           for (const x of [...remote, ...prevList].map(normalizeFeedbackRow)) {
             const key = String(x.id || `${x.createdAt || ''}::${x.body || ''}`);
-            if (!map.has(key)) {
-              map.set(key, x);
-            }
+            if (!map.has(key)) map.set(key, x);
           }
           const merged = [...map.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
           const nextSig = JSON.stringify(merged.map((x) => [x.id, x.status, x.body, x.createdAt]));
@@ -1079,15 +1057,12 @@
             syncAdminUI();
             channel?.postMessage({ type: 'feedback_update', list: merged });
           }
-          const timeText = new Date().toLocaleTimeString();
-          setAdminSyncStatus(`自動同步中（每 20 秒）・上次更新 ${timeText}`);
+          setAdminSyncStatus(`自動同步中（每 20 秒）・上次更新 ${new Date().toLocaleTimeString()}`);
           return changed;
         } catch {
           if (!silent) setAdminSyncStatus('雲端同步暫時失敗，目前顯示本機快取');
           return false;
-        } finally {
-          isFetchingInbox = false;
-        }
+        } finally { isFetchingInbox = false; }
       }
       async function updateFeedbackStatusCloud(id, status) {
         const validStatus = ['unread', 'read', 'replied'];
@@ -1095,14 +1070,7 @@
         const next = readAdminInbox().map((x) => String(x.id) === String(id) ? normalizeFeedbackRow({ ...x, status: nextStatus }) : x);
         writeAdminInbox(next);
         if (!hasCloudFeedbackApi() || !isAdminAuthenticated) return;
-        try {
-          await fetch(FEEDBACK_API_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'update_status', token: ADMIN_API_TOKEN, id, status: nextStatus })
-          });
-        } catch {}
+        try { await fetch(FEEDBACK_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'update_status', token: ADMIN_API_TOKEN, id, status: nextStatus }) }); } catch {}
       }
       function syncAdminUI() {
         const unread = readAdminInbox().filter((x) => x.status === 'unread').length;
@@ -1110,6 +1078,7 @@
         $('open-admin-inbox-btn').classList.toggle('hidden', !isAdminAuthenticated);
         $('admin-logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
       }
+
       $('suggestion-tags')?.addEventListener('click', (e) => {
         const btn = e.target.closest('.sug-tag');
         if (!btn) return;
@@ -1124,7 +1093,7 @@
         if (!body) return;
         await submitFeedbackCloud({ source: '快捷建議', type: selectedSuggestionTag, replyEmail: $('sug-contact').value.trim(), body });
         $('sug-text').value = '';
-        $('sug-status').textContent = hasCloudFeedbackApi() ? '已同步到雲端與開發者意見後台！' : '已存本機（尚未設定 FEEDBACK_API_URL）。';
+        $('sug-status').textContent = '已同步到雲端與開發者意見後台！';
         showToast('建議已送出');
       });
       $('open-feedback-btn')?.addEventListener('click', () => $('feedback-modal').classList.remove('hidden'));
@@ -1150,7 +1119,6 @@
           sessionStorage.setItem(STORAGE_ADMIN_SESSION_KEY, '1');
           $('admin-login-error').classList.add('hidden');
           $('admin-login-modal').classList.add('hidden');
-          if (!currentEmail) { ensureAccountRecord(DEVELOPER_EMAIL, '開發者', pass); enterApp(DEVELOPER_EMAIL); }
           syncAdminUI();
           await fetchCloudInbox();
           renderAdminInbox();
@@ -1187,30 +1155,10 @@
           </div>
         `).join('') : '<div class="text-sm text-slate-400 text-center py-8">目前沒有符合條件的意見紀錄</div>';
       }
-      $('open-admin-inbox-btn')?.addEventListener('click', async () => {
-        if (!isAdminAuthenticated) return;
-        await fetchCloudInbox();
-        renderAdminInbox();
-        startAdminPolling();
-        $('admin-inbox-modal').classList.remove('hidden');
-      });
-      $('admin-refresh-btn')?.addEventListener('click', async () => {
-        await fetchCloudInbox();
-        renderAdminInbox();
-        showToast('已同步雲端意見');
-      });
-      $('close-admin-inbox-btn')?.addEventListener('click', () => {
-        $('admin-inbox-modal').classList.add('hidden');
-        stopAdminPolling();
-      });
-      $('admin-logout-btn')?.addEventListener('click', () => {
-        stopAdminPolling();
-        isAdminAuthenticated = false;
-        sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY);
-        $('admin-inbox-modal').classList.add('hidden');
-        syncAdminUI();
-        showToast('已退出意見後台');
-      });
+      $('open-admin-inbox-btn')?.addEventListener('click', async () => { if (!isAdminAuthenticated) return; await fetchCloudInbox(); renderAdminInbox(); startAdminPolling(); $('admin-inbox-modal').classList.remove('hidden'); });
+      $('admin-refresh-btn')?.addEventListener('click', async () => { await fetchCloudInbox(); renderAdminInbox(); showToast('已同步雲端意見'); });
+      $('close-admin-inbox-btn')?.addEventListener('click', () => { $('admin-inbox-modal').classList.add('hidden'); stopAdminPolling(); });
+      $('admin-logout-btn')?.addEventListener('click', () => { stopAdminPolling(); isAdminAuthenticated = false; sessionStorage.removeItem(STORAGE_ADMIN_SESSION_KEY); $('admin-inbox-modal').classList.add('hidden'); syncAdminUI(); showToast('已退出意見後台'); });
       $('admin-filter-status')?.addEventListener('change', renderAdminInbox);
       $('admin-search-input')?.addEventListener('input', renderAdminInbox);
       $('admin-inbox-list')?.addEventListener('click', async (e) => {
@@ -1229,44 +1177,19 @@
         a.click();
         URL.revokeObjectURL(url);
       });
-      $('admin-clear-btn')?.addEventListener('click', () => {
-        writeAdminInbox([]);
-        renderAdminInbox();
-        showToast('已清空本機快取');
-      });
-      document.addEventListener('visibilitychange', async () => {
-        if (!document.hidden && isAdminAuthenticated) {
-          const changed = await fetchCloudInbox({ silent: true });
-          if (changed && !$('admin-inbox-modal').classList.contains('hidden')) {
-            renderAdminInbox();
-          }
-        }
-      });
-      channel?.addEventListener('message', (event) => {
-        const msg = event?.data;
-        if (!msg) return;
-        if (msg.type === 'feedback_update' && Array.isArray(msg.list)) {
-          localStorage.setItem(STORAGE_ADMIN_INBOX_KEY, JSON.stringify(msg.list.map(normalizeFeedbackRow)));
-          syncAdminUI();
-          if (isAdminAuthenticated && !$('admin-inbox-modal').classList.contains('hidden')) {
-            renderAdminInbox();
-          }
-        }
-      });
+      $('admin-clear-btn')?.addEventListener('click', () => { writeAdminInbox([]); renderAdminInbox(); showToast('已清空本機快取'); });
+
       isAdminAuthenticated = sessionStorage.getItem(STORAGE_ADMIN_SESSION_KEY) === '1';
       initCurrencySelects();
       syncAdminUI();
       syncStudioFieldsVisibility();
       syncCategoryOptions();
-      if (isAdminAuthenticated) {
-        fetchCloudInbox({ silent: true }).then(() => {
-          if (!$('admin-inbox-modal').classList.contains('hidden')) renderAdminInbox();
-        });
-        startAdminPolling();
-      }
       fetchDailyRates(false);
-      const savedSession = localStorage.getItem(STORAGE_SESSION_KEY);
-      if (savedSession && readAccounts()[savedSession]) enterApp(savedSession);
+
+      (async () => {
+        const session = (await sb?.auth.getSession())?.data?.session;
+        if (session?.user) await enterCloudApp(session.user);
+      })();
     })();
   </script>
 </body>
