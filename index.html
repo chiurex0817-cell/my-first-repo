@@ -487,6 +487,7 @@
       })();
       const SUPABASE_URL = 'https://zxpysmexemzpfugpdebq.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ot677BEP39NBiA_JwVApjg_ZgEEYCio';
+      const SITE_REDIRECT_URL = 'https://chiurex0817-cell.github.io/my-first-repo/';
       const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
       const STORAGE_RATES_KEY = 'dual_ledger_rates_v2';
       const STORAGE_ADMIN_INBOX_KEY = 'dual_ledger_admin_inbox_v1';
@@ -661,8 +662,7 @@
         btn.disabled = true;
         setForgotMsg('');
         try {
-          const redirectTo = window.location.origin + window.location.pathname;
-          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE_REDIRECT_URL });
           if (error) return setForgotMsg('寄送失敗：' + error.message, true);
           setForgotMsg('重設密碼信已寄出，請至信箱（含垃圾郵件匣）點擊連結完成重設。');
           setAuthInfo(`已寄送重設密碼信至 ${email}`);
@@ -803,7 +803,10 @@
             const { data, error } = await sb.auth.signUp({
               email,
               password,
-              options: { data: { display_name: displayName || email.split('@')[0] } }
+              options: {
+                data: { display_name: displayName || email.split('@')[0] },
+                emailRedirectTo: SITE_REDIRECT_URL
+              }
             });
             if (error) return setAuthError('註冊失敗：' + error.message);
             if (data.session?.user) {
